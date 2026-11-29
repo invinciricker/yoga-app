@@ -98,4 +98,28 @@ describe('the sounds', () => {
     expect(loudest(bell, 3, 3.2)).toBeGreaterThan(0.02);
     expect(loudest(bell, 3.95, 4)).toBeLessThan(0.005);
   });
+
+  it('the chime is a small high bell: 660 Hz with partials at 2.7 and 5.4 times, about 2 seconds, softer than the rest', () => {
+    const chime = data.chime;
+    expect(chime.length / SAMPLE_RATE).toBeCloseTo(2, 2);
+    expect(loudest(chime)).toBeCloseTo(PEAK.chime, 3);
+    expect(PEAK.chime).toBeLessThan(PEAK.tone);
+    expect(PEAK.chime).toBeLessThan(PEAK.bell);
+    const early = (hz: number) => strength(chime, hz, 0.01, 0.16);
+    const late = (hz: number) => strength(chime, hz, 0.6, 0.75);
+    // The tone is the strongest; each partial is there, and each is quieter than the one below.
+    const partials = [660, 660 * 2.7, 660 * 5.4].map(early);
+    for (let i = 1; i < partials.length; i++) {
+      expect(partials[i]).toBeGreaterThan(0.002);
+      expect(partials[i]).toBeLessThan(partials[i - 1]);
+    }
+    // Non-whole ratios: almost nothing at twice the tone.
+    expect(early(1320)).toBeLessThan(0.1 * early(660));
+    // The low one fades slowest.
+    expect(late(660) / early(660)).toBeGreaterThan(5 * (late(660 * 5.4) / early(660 * 5.4)));
+    // Struck, not swelled: loud within 10 ms; still there after a second, gone by the end.
+    expect(loudest(chime, 0.004, 0.01)).toBeGreaterThan(0.5 * PEAK.chime);
+    expect(loudest(chime, 1, 1.1)).toBeGreaterThan(0.005);
+    expect(loudest(chime, 1.95, 2)).toBeLessThan(0.002);
+  });
 });
