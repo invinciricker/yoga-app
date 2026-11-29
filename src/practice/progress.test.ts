@@ -111,7 +111,7 @@ describe('historyDays', () => {
       { day: '2026-11-16', kind: 'breathe', ref: 'box', minutes: 5, at: '2026-11-16T07:00:00.000Z' },
     ];
     const days = historyDays(entries, content, today);
-    expect(days.map((d) => d.items.map((i) => [i.kind, i.kind === 'breathe' ? i.exercise.title : i.lesson.title, i.minutes]))).toEqual([
+    expect(days.map((d) => d.items.map((i) => [i.kind, i.kind === 'breathe' ? i.exercise.title : i.kind === 'move' ? i.lesson.title : '', i.minutes]))).toEqual([
       [
         ['breathe', 'Long exhale', 3],
         ['move', 'Evening wind-down', 12],
@@ -124,5 +124,16 @@ describe('historyDays', () => {
     const write: DayEntry = { ...did(today, 'some-page'), kind: 'write' };
     const gone: DayEntry = { ...did(today, 'an-exercise-that-is-gone'), kind: 'breathe' };
     expect(historyDays([write, gone], content, today)).toEqual([]);
+  });
+
+  it('lists sittings too, the timer as "A quiet timer", and leaves out a sitting no longer in the content (Phase 8)', () => {
+    const entries: DayEntry[] = [
+      { day: today, kind: 'sit', ref: 'kindness', minutes: 8, at: `${today}T07:00:00.000Z` },
+      { day: today, kind: 'sit', ref: 'a-sitting-that-is-gone', minutes: 5, at: `${today}T09:00:00.000Z` },
+      { day: '2026-11-15', kind: 'sit', ref: 'timer', minutes: 10, at: '2026-11-15T21:00:00.000Z' },
+    ];
+    const days = historyDays(entries, content, today);
+    const titles = days.map((d) => d.items.map((i) => (i.kind === 'sit' ? [i.choice.kind === 'timer' ? 'A quiet timer' : i.choice.sitting.title, i.minutes] : [])));
+    expect(titles).toEqual([[['Kindness', 8]], [['A quiet timer', 10]]]);
   });
 });

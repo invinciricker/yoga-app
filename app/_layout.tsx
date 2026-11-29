@@ -14,6 +14,7 @@ import { useDays } from '@/day/store';
 import { useJournal } from '@/journal/store';
 import { useReduceMotion } from '@/lib/motion';
 import { usePrefs } from '@/lib/prefs';
+import { useSit } from '@/meditate/settings';
 import { SampleFromAddress } from '@/practice/demo';
 import { usePractice } from '@/practice/store';
 import { fontFiles } from '@/theme/fonts';
@@ -67,6 +68,9 @@ function Screens(): ReactNode {
         {/* The breathing player and its closing screen: the room dims, in a fade (Phase 7). */}
         <Stack.Screen name="breath-play/[slug]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="breathe-done/[slug]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+        {/* The sitting player and its closing screen, the same way (Phase 8). */}
+        <Stack.Screen name="sit-play/[slug]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+        <Stack.Screen name="sit-done/[slug]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
       </Stack>
     </NavigationTheme>
   );
@@ -78,13 +82,15 @@ export default function RootLayout() {
   const contentStarted = useContent((s) => s.started);
   // True once the preferences (theme, reduce motion, welcome seen, billboard's day) have been read.
   const prefsStarted = usePrefs((s) => s.started);
-  // True once the record of the day, the saved lessons, the journal and Breathe's settings have been
-  // read, so Today's week and its cards never pop in, and an exercise's page opens on the length chosen.
+  // True once the record of the day, the saved lessons, the journal and the settings of Breathe and
+  // Meditate have been read, so Today's week and its cards never pop in, and a page opens on the
+  // length chosen.
   const daysStarted = useDays((s) => s.started);
   const practiceStarted = usePractice((s) => s.started);
   const journalStarted = useJournal((s) => s.started);
   const breatheStarted = useBreathe((s) => s.started);
-  const progressStarted = daysStarted && practiceStarted && journalStarted && breatheStarted;
+  const sitStarted = useSit((s) => s.started);
+  const progressStarted = daysStarted && practiceStarted && journalStarted && breatheStarted && sitStarted;
   const ready = fontsReady && contentStarted && prefsStarted && progressStarted;
 
   // Once, when the app opens: read the preferences, the person's progress and their journal; show
@@ -95,6 +101,7 @@ export default function RootLayout() {
     void usePractice.getState().start();
     void useJournal.getState().start();
     void useBreathe.getState().start();
+    void useSit.getState().start();
     void useContent.getState().start();
   }, []);
 

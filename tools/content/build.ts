@@ -15,10 +15,11 @@ import path from 'node:path';
 
 import type { z } from 'zod';
 
-import { breathExercise, contentFile, guidedJournal, guidedPrompt, SCHEMA_VERSION, type Block, type Image } from '../../shared/content-schema';
+import { breathExercise, contentFile, guidedJournal, guidedPrompt, meditation, SCHEMA_VERSION, type Block, type Image } from '../../shared/content-schema';
 import { auraForSlug } from '../../src/theme/auraForSlug';
 import type { BuiltBreath } from './breath';
 import type { BuiltJournal } from './journals';
+import type { BuiltMeditation } from './meditations';
 import type { DraftBlock } from './markdown';
 import { preparePicture } from './pictures';
 import { formatProblem, type Problem } from './problems';
@@ -26,12 +27,13 @@ import { readContent, type Loaded } from './read';
 
 /**
  * What we write: the shape the app reads, before the app fills in the optional fields. The guided
- * journals and the breathing exercises are read through a lenient step in the app, so their
- * written shape is given here.
+ * journals, the breathing exercises and the guided sittings are read through a lenient step in
+ * the app, so their written shape is given here.
  */
-type ContentJson = Omit<z.input<typeof contentFile>, 'guidedJournals' | 'breath'> & {
+type ContentJson = Omit<z.input<typeof contentFile>, 'guidedJournals' | 'breath' | 'meditations'> & {
   guidedJournals?: BuiltJournal[];
   breath?: BuiltBreath[];
+  meditations?: BuiltMeditation[];
 };
 
 export const SIZE_WARNING_BYTES = 400 * 1024;
@@ -56,7 +58,7 @@ export type BuildResult =
       content: ContentJson;
       preview: ContentJson;
       /** Lines for the summary printed at the end. */
-      counts: { lessons: number; series: number; journal: number; guidedJournals: number; breath: number; pictures: number };
+      counts: { lessons: number; series: number; journal: number; guidedJournals: number; breath: number; meditations: number; pictures: number };
       drafts: string[];
       samples: string[];
       warnings: string[];
@@ -179,6 +181,10 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
   const breath = loaded.breath
     .map((item) => item.built)
     .sort((a, b) => (a.order !== b.order ? a.order - b.order : a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+  // The guided sittings (Phase 8): by "order", then by slug.
+  const meditations = loaded.meditations
+    .map((item) => item.built)
+    .sort((a, b) => (a.order !== b.order ? a.order - b.order : a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
 
   /** Step 6: one file from the lists, with or without the drafts. */
   const assemble = (withDrafts: boolean): ContentJson => {
@@ -207,16 +213,17 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       journal: keep(journal).map((entry) => ({ ...entry, related: (entry.related ?? []).filter((r) => keptSlugs.has(r)) })),
       guidedJournals: keep(guidedJournals),
       breath: keep(breath),
+      meditations: keep(meditations),
     };
   };
 
   const content = assemble(false);
   const preview = assemble(true);
 
-  // A safety net: what we write must be what the app accepts. The app reads the guided journals and
-  // the breathing exercises leniently (it would quietly leave out what it cannot read), so here
-  // each journal, each of its prompts and each exercise is also checked strictly: a mistake stops
-  // the build instead.
+  // A safety net: what we write must be what the app accepts. The app reads the guided journals,
+  // the breathing exercises and the sittings leniently (it would quietly leave out what it cannot
+  // read), so here each journal, each of its prompts, each exercise and each sitting is also
+  // checked strictly, every line of a sitting kept: a mistake stops the build instead.
   for (const file of [content, preview]) {
     contentFile.parse(file);
     for (const journal of file.guidedJournals ?? []) {
@@ -226,6 +233,9 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       }
     }
     for (const exercise of file.breath ?? []) breathExercise.parse(exercise);
+    for (const sitting of file.meditations ?? []) {
+      if (meditation.parse(sitting).lines.length !== sitting.lines.length) throw new Error(`The app would drop a line of ${sitting.slug}.`);
+    }
   }
 
   const contentText = JSON.stringify(content) + '\n';
@@ -274,6 +284,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       journal: content.journal.length,
       guidedJournals: content.guidedJournals?.length ?? 0,
       breath: content.breath?.length ?? 0,
+      meditations: content.meditations?.length ?? 0,
       pictures: prepared.size,
     },
     drafts,
@@ -286,7 +297,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
 export function listDraftsAndSamples(loaded: Loaded): { drafts: string[]; samples: string[] } {
   const all = [...loaded.lessons, ...loaded.series, ...loaded.journal];
   return {
-    drafts: [...all, ...loaded.guidedJournals, ...loaded.breath].filter((item) => item.data.draft).map((item) => item.shown),
+    drafts: [...all, ...loaded.guidedJournals, ...loaded.breath, ...loaded.meditations].filter((item) => item.data.draft).map((item) => item.shown),
     samples: [...all, loaded.studio].filter((item) => item.data.sample).map((item) => item.shown),
   };
 }
@@ -342,7 +353,7 @@ export async function runBuild(argv: string[]): Promise<boolean> {
   const c = result.counts;
   console.log(`Content built into ${outDir}`);
   console.log(
-    `  ${c.lessons} lessons, ${c.series} series, ${c.journal} journal entries, ${c.guidedJournals} guided journal${c.guidedJournals === 1 ? "" : "s"}, ${c.breath} breathing exercise${c.breath === 1 ? "" : "s"}, ${c.pictures} pictures (published)`,
+    `  ${c.lessons} lessons, ${c.series} series, ${c.journal} journal entries, ${c.guidedJournals} guided journal${c.guidedJournals === 1 ? "" : "s"}, ${c.breath} breathing exercise${c.breath === 1 ? "" : "s"}, ${c.meditations} guided sitting${c.meditations === 1 ? "" : "s"}, ${c.pictures} pictures (published)`,
   );
   printLists(result.drafts, result.samples);
   for (const warning of result.warnings) console.warn(`Warning: ${warning}`);

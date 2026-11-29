@@ -11,12 +11,15 @@
  *     "Write a line about it?" opens a new free page with the "After practice" line chosen, in
  *     place of this screen (back then leads to the lesson). From Phase 7: "Three minutes of
  *     breath?" opens the player of the breath of the time of day (breatheNow) for 3 minutes, in
- *     place of this screen.
+ *     place of this screen. From Phase 8: "Sit for five?" opens the quiet timer's player for 5
+ *     minutes, in place of this screen.
  */
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Flame } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+
+import { SIT_TIMER } from '../../shared/content-schema';
 
 import { DEFAULT_LENGTH } from '@/breathe/session';
 import { breatheNow } from '@/breathe/words';
@@ -28,6 +31,7 @@ import { useDays } from '@/day/store';
 import { useAreas } from '@/lib/areas';
 import { success, tick } from '@/lib/haptics';
 import { routes, useBack } from '@/lib/nav';
+import { SIT_FOR_FIVE } from '@/meditate/session';
 import { usePractice } from '@/practice/store';
 import { difficulties, feelings, type Difficulty, type Feeling } from '@/practice/types';
 import { strings } from '@/strings';
@@ -41,8 +45,8 @@ export function generateStaticParams() {
   return slugsForStaticPages('lessons');
 }
 
-/** Where the hand-offs to Meditate and Write lead (Breathe opens its player: see `handOff`). */
-const nextRoute = { sit: routes.meditate, write: routes.freePage({ prompt: 'after-practice' }) };
+/** Where the hand-offs lead, in place of this screen (Breathe opens its player of the moment: see `handOff`). */
+const nextRoute = { sit: routes.sitPlay(SIT_TIMER, SIT_FOR_FIVE), write: routes.freePage({ prompt: 'after-practice' }) };
 
 export default function LessonDoneScreen() {
   return (
@@ -92,13 +96,13 @@ function LessonDone() {
   // Counting today: this lesson lights today's candle, even before the record has drawn again.
   const days = streak([...entries, lessonEntry(lesson, new Date())], today);
   const next = nextStep('move', entries, today, available);
-  // The one hand-off: breath and a line in the journal take this screen's place; Meditate is a tab.
+  // The one hand-off: a breath, a sitting or a line in the journal takes this screen's place.
   const handOff = () => {
     if (next === 'breathe') {
       const breath = breatheNow(content.breath ?? [], new Date());
       router.replace(breath ? routes.breathPlay(breath.slug, DEFAULT_LENGTH) : routes.breathe);
     } else if (next === 'write') router.replace(nextRoute.write);
-    else if (next === 'sit') router.navigate(nextRoute.sit);
+    else if (next === 'sit') router.replace(nextRoute.sit);
   };
   const minutes = lesson.minutes;
 

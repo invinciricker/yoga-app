@@ -46,7 +46,30 @@ export const rawTestContent = {
       { do: 'out', seconds: 6, via: 'mouth' },
     ]),
   ],
+  // Phase 8: three guided sittings, written in the order of their slugs, not of their `order`.
+  meditations: [
+    sitting('arriving', 'Arriving', 1, ['morning'], 5, 'sit'),
+    sitting('before-sleep', 'Before sleep', 3, undefined, 12, 'lie'),
+    sitting('kindness', 'Kindness', 2, ['afternoon'], 8, 'sit'),
+  ],
 };
+
+/** A guided sitting as content.json holds it: two lines, at 5 and 60 seconds. */
+function sitting(slug: string, title: string, order: number, suggest: string[] | undefined, minutes: number, posture: string) {
+  return {
+    slug,
+    title,
+    summary: `About ${title.toLowerCase()}.`,
+    goodFor: 'Tests',
+    order,
+    ...(suggest ? { suggest } : {}),
+    minutes,
+    posture,
+    how: [{ type: 'paragraph', spans: [{ text: 'Sit.' }] }],
+    lines: [{ at: 5, text: 'Arrive.' }, { at: 60, text: 'Rest.' }],
+    why: { level: 'early', text: [{ type: 'paragraph', spans: [{ text: 'Because.' }] }], sources: ['A study (2022).'] },
+  };
+}
 
 /** A breathing exercise as content.json holds it. */
 function breath(slug: string, title: string, order: number, suggest: string[] | undefined, steps: unknown[]) {

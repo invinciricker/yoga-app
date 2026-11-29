@@ -32,6 +32,8 @@ export const storageKeys = {
   journalCycles: 'ywm:journal:v1:cycles',
   /** Breathe's settings, the same for every exercise: { minutes, sound, vibration } (Phase 7). Kept by "Delete my data". */
   breathe: 'ywm:breathe:v1',
+  /** Meditate's settings: { minutes, halfway, vibration } (Phase 8). Kept by "Delete my data". */
+  sit: 'ywm:sit:v1',
 } as const;
 
 /** Reads and parses a saved value. Returns undefined when there is none or it cannot be read. */

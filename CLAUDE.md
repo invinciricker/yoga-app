@@ -67,8 +67,8 @@ My message names the phase. If it does not, build the first phase that "State" d
 4. My practice: marking a lesson done, "how did that feel", candles, saved lessons. Done.
 5. Journal, part one: free pages, the guided engine, the Gratitude journal; Today offers a page. Done.
 6. Journal, part two: the Habit and Health journals, and what the journal format learns for them. Done.
-7. Breathe: exercises and the pacer, Today's Breathe card, and the sounds. Needs a new build. Brief ready.
-8. Meditate: the timer and guided sittings.
+7. Breathe: exercises and the pacer, Today's Breathe card, and the sounds. A new build (0.2.0). Done.
+8. Meditate: the timer and guided sittings, in silence until Maria records. Over the air, on the 0.2.0 build. Brief ready.
 9. Feedback reaches Maria: the reactions go online, Maria's sign-in and her totals.
 10. Notifications: one daily nudge, and a nudge when Maria posts.
 11. The Play Store. May start any time after Phase 4.
@@ -78,7 +78,7 @@ A phase has a brief only once the architect has written it, one or two phases ah
 ## State
 (Updated by Claude Code at the end of each phase. 25 lines at most. Start with the list of phases done.)
 
-**Phases done: 0 (the shell), 1 (content and reading), 2 (the new look and the new map), 3 (Maria and the welcome), 4 (my practice), 5 (Journal, part one), 6 (Journal, part two), 7 (Breathe).** Next: Phase 8 (Meditate), once its brief is written.
+**Phases done: 0 (the shell), 1 (content and reading), 2 (the new look and the new map), 3 (Maria and the welcome), 4 (my practice), 5 (Journal, part one), 6 (Journal, part two), 7 (Breathe), 8 (Meditate).** Next: Phase 9 (feedback reaches Maria), once its brief is written.
 
 **Phases 0 to 2 (16 and 17 Nov).** Expo SDK 58, React Native 0.88, TypeScript strict, Expo Router (`docs/TECH.md`). Two variants (`app.config.ts`), `eas.json`, four workflows, the content build (`tools/content/`), `src/content/`, lesson, series and note pages, `VideoPlayer` (YouTube, web twin). Expo owner `invincirick`; package name still the placeholder `com.yogawithmaria.app` (one constant). Content at `https://invinciricker.github.io/yoga-app/content/v1/`, published by `pages.yml` on every merge into `main`; still sample content (7 files `sample: true`). Theme: `palette.dark`/`light`, `ThemeProvider`, `ThemeScope`, `useTheme`, `makeStyles` (a test forbids colour imports). Five tabs; `areas` in `src/config.ts`: `breathe` and `journal` are `true`. Home = the billboard (once a day) then Today.
 
@@ -88,9 +88,10 @@ A phase has a brief only once the architect has written it, one or two phases ah
 
 **19 Nov 2026, Phases 5 and 6** (over the air). The guided journal format (`guidedJournals`, read leniently; Phase 6: rounds, weeks, dots, prefill, carry, again), Gratitude, Habit, Health; `src/journal/` (`ywm:journal:v1:…`); the Journal tab, `/guided/<slug>`, `/guided-about/<slug>`, `/write?journal=`, `/free-pages`, `/free-page`, `/me/export`; Today's Write card. `tools/content/olderApp.test.ts` (the Phase 5 schema from git) proves older apps survive new content.
 
-**20 Nov 2026, Phase 7** (A NEW BUILD: `expo-audio` and `app.config.ts`; version `0.2.0`).
-- `expo-audio` ~58.0.12 with the microphone and background playback off (prebuild checked: no `RECORD_AUDIO`); `expo-asset` listed as its peer. Expo up to date within SDK 58; no SDK 59.
-- Format (protected schema, `docs/CONTENT.md`): `breath` in `content.json`, read leniently; `breathRoundProblems` (1 to 12 s a step, holds 8 at most, ten breaths a minute at most) checked by the build and the app; six published at most. `tools/content/breath.ts`. Content: `content/breath/` (five, Alternate nostril a draft), copied unchanged.
-- `src/breathe/`: `session.ts` (one clock, whole rounds, the disc's level), `words.ts` (`breatheNow`), `settings.ts` (`ywm:breathe:v1`), `useSounds.ts`. `src/lib/areas.ts` hides an empty area. Sounds by `npm run sounds` (`tools/sounds/`, `assets/sounds/`, tested byte for byte).
-- Screens: the Breathe tab, `/breath/<slug>`, `/breath-why/<slug>`, `/breath-play/<slug>` (`&show=` in preview and web), `/breathe-done/<slug>`; Today's Breathe card; the lesson's "Three minutes of breath?" opens the player; History lists breathing. Parts: `BreathPacer`, `BreathStage`, `BreathRow`. Privacy page: two sentences. Pictures in `docs/screens/phase-7/`. `npm run check` green.
-- Not yet proven on a real phone: everything since Phase 1, including the over-the-air updates of Phases 5 and 6, and now the ticks, the tones, pausing on a call or the screen going off, and keep-awake. Maria's real details and her approval of Alternate nostril still to come as content.
+**20 Nov 2026, Phase 7** (A NEW BUILD, version `0.2.0`, fingerprint `9327e198…`). `expo-audio` with the microphone and background playback off. `breath` in `content.json` (read leniently, `breathRoundProblems`), `content/breath/` (five, Alternate nostril a draft). `src/breathe/`, the Breathe tab, `/breath…` pages, the player, Today's Breathe card. Sounds by `npm run sounds` (`tools/sounds/`, tested byte for byte).
+
+**29 Nov 2026, Phase 8** (over the air on the 0.2.0 build: fingerprint `9327e198…` on `main` and at the end of the branch; no library, no config, no `expo install --fix`; six Expo patches held back for Phase 10).
+- Format (protected schema, `docs/CONTENT.md`): `meditations` in `content.json`, read leniently (`readableMeditations`); `sittingProblems` (3 to 30 min; lines from 0:05, 15 s apart, the last 30 s before the end); no folder `timer`; eight published at most. `tools/content/meditations.ts`; the Phase 7 schema in `tools/content/__fixtures__/phase-7/` proves the 0.2.0 app ignores them. Content: `content/meditations/` (four drafts, copied unchanged).
+- `src/meditate/`: `session.ts` (settle 10 s, exactly the minutes, cues sounded once between two looks of the clock), `words.ts` (`sitNow`), `settings.ts` (`ywm:sit:v1`), `useSounds.ts` (bell, chime). The clock moved to `src/lib/clock.ts`, the sounds hook to `src/lib/useSounds.ts`. `areas.meditate` on, never empty.
+- Screens: the Meditate tab, `/sit/<ref>`, `/sit-why/<ref>`, `/sit-play/<ref>` (`SitStage`: iris aura drifting, the room dimming, lines with the chime), `/sit-done/<ref>` (`ref` = `timer` or a slug); Today's Sit card; "Sit for five?" after a breath or a lesson opens the timer; History lists sittings (`AuraRow`). The chime by `npm run sounds`. Privacy page: two sentences. Pictures in `docs/screens/phase-8/`; the real player run in Chrome (bells at 10.6, 100.6, 190.6 s for 3 min with halfway).
+- Not yet proven on a real phone: everything since Phase 1 (updates of Phases 5, 6, 8; Phase 7's sounds, ticks, pausing, keep-awake). Maria's real details and her approval of Alternate nostril and the four sittings still to come as content.

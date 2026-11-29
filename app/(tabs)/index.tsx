@@ -6,15 +6,15 @@
  *   Today          in the phone's theme: a greeting that follows the clock, with the candlelight
  *                  behind it, this week's candles, the practice of the day (todayMove in
  *                  src/day/todayMove.ts), the breath of the time of day (breatheNow in
- *                  src/breathe/words.ts, Phase 7), the day's page of the Journal (journalToday in
+ *                  src/breathe/words.ts, Phase 7), a sitting or the quiet timer (sitNow in
+ *                  src/meditate/words.ts, Phase 8), the day's page of the Journal (journalToday in
  *                  src/journal/guided.ts, Phase 5), what is new, and one of Maria's sayings.
  *
  * The scroll rests at two places only, the top and the start of Today; below that it moves freely.
- * (The card of Sit arrives with its own phase.)
  */
 import { useNavigation, useRouter } from 'expo-router';
 import type { BottomTabNavigationProp } from 'expo-router/tabs';
-import { ArrowRight, Bookmark, CalendarDays, ChevronDown, Feather, Play, User, Wind } from 'lucide-react-native';
+import { ArrowRight, Bookmark, CalendarDays, ChevronDown, Feather, Moon, Play, User, Wind } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -49,6 +49,8 @@ import { tick } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { routes } from '@/lib/nav';
 import { usePrefs } from '@/lib/prefs';
+import { SIT_FOR_FIVE } from '@/meditate/session';
+import { refOf, satOn, sitNow, summaryOf, titleOf, type SitChoice } from '@/meditate/words';
 import { usePractice } from '@/practice/store';
 import { strings } from '@/strings';
 import { layout, space } from '@/theme';
@@ -181,6 +183,9 @@ export default function HomeScreen() {
   // The breath of the time of day: one card in the area Breathe (Phase 7).
   const breath = available.breathe ? breatheNow(content.breath ?? [], now) : undefined;
   const breathedToday = breathedOn(entries, dayOf(now));
+  // A sitting of the time of day, or the quiet timer: one card in the area Sit (Phase 8).
+  const sit = available.meditate ? sitNow(content.meditations ?? [], now) : undefined;
+  const satToday = satOn(entries, dayOf(now));
   // The day's page of the Journal: one card in the area Write.
   const page = journalToday(content.guidedJournals ?? [], journalEntries, dayOf(now), begun);
   const newest = newestLessons(content, 5, hero?.slug);
@@ -317,14 +322,20 @@ export default function HomeScreen() {
               </Arrive>
             ) : null}
 
-            {page ? (
+            {sit ? (
               <Arrive index={4}>
+                <SitCard choice={sit} done={satToday} />
+              </Arrive>
+            ) : null}
+
+            {page ? (
+              <Arrive index={5}>
                 <WriteCard suggestion={page} />
               </Arrive>
             ) : null}
 
             {newest.length > 0 ? (
-              <Arrive index={5} style={styles.block2}>
+              <Arrive index={6} style={styles.block2}>
                 <SectionHeader
                   title={strings.today.newFrom(teacher)}
                   actionLabel={strings.common.seeAll}
@@ -382,6 +393,31 @@ function BreatheCard({ exercise, done }: { exercise: BreathExercise; done: boole
       line={done ? strings.breathe.doneToday : exercise.summary}
       done={done}
       onPress={() => (done ? router.navigate(routes.breathe) : router.push(routes.breathPlay(exercise.slug, DEFAULT_LENGTH)))}
+    />
+  );
+}
+
+/**
+ * The Sit card of Today (Phase 8): "Sit · 5 min" (or the sitting's minutes), the title and summary
+ * of the sitting of the time of day, or of the quiet timer. One tap opens the player at once (the
+ * timer for 5 minutes). Once anything was sat today: the sage tick and "Done today", and the card
+ * opens the Meditate tab.
+ */
+function SitCard({ choice, done }: { choice: SitChoice; done: boolean }) {
+  const router = useRouter();
+  const minutes = choice.kind === 'timer' ? SIT_FOR_FIVE : choice.sitting.minutes;
+  const ref = refOf(choice);
+  return (
+    <AreaCard
+      area="sit"
+      icon={Moon}
+      overline={strings.meditate.cardOverline(minutes)}
+      title={titleOf(choice)}
+      line={done ? strings.meditate.doneToday : summaryOf(choice)}
+      done={done}
+      onPress={() =>
+        done ? router.navigate(routes.meditate) : router.push(choice.kind === 'timer' ? routes.sitPlay(ref, minutes) : routes.sitPlay(ref))
+      }
     />
   );
 }

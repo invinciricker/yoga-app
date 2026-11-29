@@ -1,0 +1,57 @@
+# A guided sitting. Written by Claude chat (the architect) on 29 Nov 2026 from published research.
+# Phase 8 copies this file, unchanged, to content/meditations/before-sleep/meditation.yaml.
+# Its format and the check's rules: docs/phases/phase-8.md, section 1 (then docs/CONTENT.md).
+# The folder name is the sitting's slug: permanent once published (the record of the day keeps it).
+#
+# A DRAFT for Maria to make her own: her words, her pace, later her voice. Drafts show only in the
+# preview app and on the web preview. To publish it, delete the line "draft: true"
+# (docs/ADDING-CONTENT.md). Of the four, this one gains most from Maria's recorded voice: reading a
+# screen in bed is a compromise. It has no "suggest" on purpose, so it is never offered at 17:00.
+
+title: Before sleep
+summary: Lying down, letting the day go.
+goodFor: The end of the day, in bed
+order: 4
+draft: true
+minutes: 12
+posture: lie
+
+how: |
+  For the end of the day, in bed. Lie the way you would to sleep, with the phone where you can see the screen without lifting your head.
+
+  The words appear one at a time, with a soft chime and long quiet between them. If you fall asleep before the end, that is fine: once the sitting ends, the phone may sleep too.
+
+lines:
+  - at: "0:05"
+    text: "Lie down the way you would to sleep. Let the bed take your weight."
+  - at: "0:35"
+    text: "Let your eyes rest half closed. The words will come slowly, with long quiet between them."
+  - at: "1:15"
+    text: "Let each breath out be a little longer than the breath in. There is no need to count."
+  - at: "2:05"
+    text: "Feel your feet and your legs grow heavy. Let them sink."
+  - at: "3:05"
+    text: "Feel your back and your hips sink into the bed."
+  - at: "4:05"
+    text: "Let your hands go loose. Let your shoulders drop away from your ears."
+  - at: "5:05"
+    text: "Soften your jaw, your tongue, the space between your eyebrows."
+  - at: "6:10"
+    text: "If thoughts about today or tomorrow come, let them pass like cars on a distant road. There is no need to follow them."
+  - at: "7:30"
+    text: "Notice the breath slowing by itself. Each breath out, a little more rest."
+  - at: "8:50"
+    text: "There is nothing left to do today."
+  - at: "10:00"
+    text: "If you are drifting off, let yourself. If not, simply rest. Rest counts too."
+  - at: "11:00"
+    text: "Stay as you are, even when the bell rings."
+
+why:
+  level: promising
+  text: |
+    Compared with activities of the same length, courses of mindfulness meditation helped people sleep somewhat better, and the difference was still there months later. Compared with proven treatments for poor sleep, they did no better.
+
+    If you have slept badly for weeks, talk to a doctor: good treatments exist.
+  sources:
+    - "Rusch, Rosario, Levison, Olivera, Livingston, Wu and Gill (2019). The effect of mindfulness meditation on sleep quality: a systematic review and meta-analysis of randomized controlled trials. Annals of the New York Academy of Sciences, 1445(1), 5–16."

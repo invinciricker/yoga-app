@@ -445,6 +445,132 @@ export const breathSource = z.object({
     for (const message of breathRoundProblems(exercise.steps)) ctx.addIssue({ code: 'custom', message, path: ['steps'] });
   });
 
+/**
+ * content/meditations/<slug>/meditation.yaml: a guided sitting (added 29 Nov 2026, Phase 8). The
+ * whole file is YAML. The folder's name is the sitting's slug, PERMANENT once published: the record
+ * of the day keeps it on people's phones. Explained for humans in docs/CONTENT.md ("A guided
+ * sitting"); how many may be published at once, and the folder name `timer`, are checked by
+ * tools/content/meditations.ts.
+ *
+ * The rules of a sitting's time (3 to 30 minutes; lines from "0:05", at least 15 seconds apart, the
+ * last at least 30 seconds before the end) are `sittingProblems` below, used by the check.
+ */
+/** The quiet timer's name in the record of the day (`ref: 'timer'`): no sitting may take it. */
+export const SIT_TIMER = 'timer';
+export const postures = ['sit', 'lie'] as const;
+/** A sitting lasts a whole number of minutes from MIN_SIT_MINUTES to MAX_SIT_MINUTES. */
+export const MIN_SIT_MINUTES = 3;
+export const MAX_SIT_MINUTES = 30;
+/** The first line comes this long after the start bell, or later: the bell rings first. */
+export const FIRST_LINE_SECONDS = 5;
+/** Two lines are at least this far apart. */
+export const MIN_LINE_GAP_SECONDS = 15;
+/** The last line comes at least this long before the end: a moment of quiet before the bell. */
+export const QUIET_END_SECONDS = 30;
+export const MAX_SIT_LINES = 40;
+export const MAX_SIT_LINE_LENGTH = 160;
+/** Sittings published at once (docs/V2.md, "Limits that keep it calm", 2). Drafts do not count. */
+export const MAX_PUBLISHED_MEDITATIONS = 8;
+/** A line's time as written: minutes and seconds, "1:30". */
+export const sitTimePattern = /^\d{1,2}:[0-5]\d$/;
+
+/** "1:30" → 90 (whole seconds), or undefined when it is not minutes and seconds as text. */
+export function secondsOfSitTime(at: unknown): number | undefined {
+  if (typeof at !== 'string' || !sitTimePattern.test(at)) return undefined;
+  const [minutes, seconds] = at.split(':').map(Number);
+  return minutes * 60 + seconds;
+}
+
+/** 90 → "1:30". */
+export function sitTimeText(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/**
+ * What breaks the rules of a sitting's time, one plain sentence each (empty when nothing does):
+ * minutes that are not a whole number from 3 to 30; a line's `at` that is not minutes and seconds
+ * as text; the first line before "0:05"; a line less than 15 seconds after the one before, or not
+ * after it; a line less than 30 seconds before the end.
+ */
+export function sittingProblems(minutes: unknown, lines: readonly { at?: unknown }[]): string[] {
+  const out: string[] = [];
+  const goodMinutes = typeof minutes === 'number' && Number.isInteger(minutes) && minutes >= MIN_SIT_MINUTES && minutes <= MAX_SIT_MINUTES;
+  if (minutes === undefined) {
+    out.push(`"minutes" is missing: add how long the sitting lasts, a whole number from ${MIN_SIT_MINUTES} to ${MAX_SIT_MINUTES}.`);
+  } else if (!goodMinutes) {
+    out.push(`"minutes" is ${JSON.stringify(minutes)}: a sitting lasts a whole number of minutes from ${MIN_SIT_MINUTES} to ${MAX_SIT_MINUTES}.`);
+  }
+  const end = goodMinutes ? minutes * 60 : undefined;
+  let before: number | undefined;
+  lines.forEach((line, i) => {
+    const which = `Line ${i + 1}`;
+    const at = secondsOfSitTime(line.at);
+    if (at === undefined) {
+      out.push(
+        line.at === undefined
+          ? `${which} has no "at": add when it appears, in minutes and seconds from the start bell, in quotes, like at: "1:30".`
+          : `${which}: "at" must be minutes and seconds from the start bell, in quotes, like at: "1:30" (found ${JSON.stringify(line.at)}).`,
+      );
+      before = undefined;
+      return;
+    }
+    const shown = sitTimeText(at);
+    if (i === 0 && at < FIRST_LINE_SECONDS) {
+      out.push(`${which} comes at ${shown}: the bell rings first, so the first line comes at "${sitTimeText(FIRST_LINE_SECONDS)}" or later.`);
+    }
+    if (before !== undefined) {
+      if (at <= before) {
+        out.push(`${which} comes at ${shown}, not after line ${i} (${sitTimeText(before)}): the lines go in time order.`);
+      } else if (at - before < MIN_LINE_GAP_SECONDS) {
+        out.push(`${which} comes at ${shown}, ${at - before} seconds after line ${i}: leave at least ${MIN_LINE_GAP_SECONDS} seconds between two lines.`);
+      }
+    }
+    if (end !== undefined && at > end - QUIET_END_SECONDS) {
+      out.push(
+        at >= end
+          ? `${which} comes at ${shown}, after the end of the sitting (${sitTimeText(end)}): the last line comes at least ${QUIET_END_SECONDS} seconds before the end.`
+          : `${which} comes at ${shown}, ${end - at} seconds before the end (${sitTimeText(end)}): the last line comes at least ${QUIET_END_SECONDS} seconds before the end, so the bell follows a moment of quiet.`,
+      );
+    }
+    before = at;
+  });
+  return out;
+}
+
+const sitLineSource = z.object({
+  /** "1:30", in quotes: from the start bell. Checked by sittingProblems, with its own sentence (also when missing). */
+  at: z.unknown().optional(),
+  text: z.string().min(1).max(MAX_SIT_LINE_LENGTH),
+}).strict();
+
+export const meditationSource = z.object({
+  title: z.string().min(1).max(40),
+  /** The line on cards and rows ("Five quiet minutes with the breath."). */
+  summary: z.string().min(1).max(80),
+  /** "Arriving, at any time". */
+  goodFor: z.string().min(1).max(40),
+  /** Its place on the shelf, after the timer, 1 first. */
+  order: z.number().int().min(1),
+  /** Offered at that time of day, on the tab and on Today. */
+  suggest: z.array(z.enum(partsOfDay)).min(1).max(3).optional(),
+  draft: z.boolean().default(false),
+  /** A whole number from 3 to 30 (sittingProblems, with its own sentence, also when missing). */
+  minutes: z.unknown().optional(),
+  posture: z.enum(postures).optional(),
+  /** How to sit: Markdown. */
+  how: z.string().min(1).max(1200),
+  lines: z.array(sitLineSource).min(1).max(MAX_SIT_LINES),
+  /** "Why this works", exactly as an exercise's. */
+  why: z.object({
+    level: z.enum(evidenceLevels),
+    text: z.string().min(1).max(1500),
+    sources: z.array(z.string().min(1).max(400)).min(1).max(6),
+  }).strict(),
+}).strict()
+  .superRefine((sitting, ctx) => {
+    for (const message of sittingProblems(sitting.minutes, sitting.lines)) ctx.addIssue({ code: 'custom', message, path: ['lines'] });
+  });
+
 // ------------------------------------------------------------------ what the app downloads (content.json)
 /** A picture prepared by the build: several widths of the same image, biggest last. Paths are relative to content.json. */
 export const image = z.object({
@@ -698,6 +824,57 @@ export function readableBreath(raw: unknown): unknown[] {
   });
 }
 
+/**
+ * A guided sitting as the app receives it (added 29 Nov 2026, Phase 8): the source with its slug,
+ * `at` in whole seconds from the start bell (90), `how` and `why.text` turned into blocks. Read
+ * LENIENTLY (`readableMeditations` below): unknown fields are ignored; a sitting whose `minutes`
+ * this version cannot read is left out WHOLE; a line it cannot read, or one that falls outside the
+ * sitting, is dropped and the sitting stays (a line is a caption: the bells still keep the time);
+ * an unknown `posture` reads as `sit`; an unknown `level` is left out of the words.
+ */
+export const meditationLine = z.object({
+  at: z.number().int().min(0),
+  text: z.string().min(1),
+});
+/** The lines of a sitting this version can read, in time order. Never throws. */
+function readableLines(raw: unknown): unknown[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .flatMap((line: unknown) => {
+      const checked = meditationLine.safeParse(line);
+      return checked.success ? [checked.data] : [];
+    })
+    .sort((a, b) => a.at - b.at);
+}
+export const meditation = z.object({
+  slug,
+  title: z.string(),
+  summary: z.string(),
+  goodFor: z.string(),
+  order: z.number(),
+  /** Parts of the day; one this version does not know never matches. */
+  suggest: z.array(z.string()).default([]).catch([]),
+  draft: z.boolean().default(false),
+  minutes: z.number().int().positive(),
+  posture: z.enum(postures).default('sit').catch('sit'),
+  how: z.array(block),
+  lines: z.preprocess(readableLines, z.array(meditationLine)),
+  why: z.object({
+    level: z.enum(evidenceLevels).optional().catch(undefined),
+    text: z.array(block),
+    sources: z.array(z.string()).default([]),
+  }),
+}).transform((sitting) => ({ ...sitting, lines: sitting.lines.filter((line) => line.at < sitting.minutes * 60) }));
+
+/** The sittings of a downloaded file that this version can read; see meditation above. Never throws. */
+export function readableMeditations(raw: unknown): unknown[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((sitting: unknown) => {
+    const checked = meditation.safeParse(sitting);
+    return checked.success ? [checked.data] : [];
+  });
+}
+
 /** content/v1/content.json (published items) and content/v1/preview.json (drafts included). */
 export const contentFile = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
@@ -723,6 +900,11 @@ export const contentFile = z.object({
    * still pass; read leniently, so an exercise this version cannot read never stops the rest.
    */
   breath: z.preprocess(readableBreath, z.array(breathExercise)).optional(),
+  /**
+   * Added 29 Nov 2026 (Phase 8): the guided sittings, by `order`. Optional, so files built before
+   * still pass; read leniently, so a sitting this version cannot read never stops the rest.
+   */
+  meditations: z.preprocess(readableMeditations, z.array(meditation)).optional(),
 });
 
 export type Level = z.infer<typeof level>;
@@ -746,4 +928,7 @@ export type PartOfDayName = (typeof partsOfDay)[number];
 export type EvidenceLevel = (typeof evidenceLevels)[number];
 export type BreathStep = z.infer<typeof breathStep>;
 export type BreathExercise = z.infer<typeof breathExercise>;
+export type Posture = (typeof postures)[number];
+export type MeditationLine = z.infer<typeof meditationLine>;
+export type Meditation = z.infer<typeof meditation>;
 export type ContentFile = z.infer<typeof contentFile>;

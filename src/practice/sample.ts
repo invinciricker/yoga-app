@@ -6,12 +6,13 @@
  * "How much did you move today?" shows its answer filled in from today's practice.
  *
  * Phase 7: also a 3-minute "Long exhale" yesterday (History shows it), and nothing breathed today
- * (Today offers its Breathe card).
+ * (Today offers its Breathe card). Phase 8: also a 10-minute quiet timer two days ago (History shows
+ * it), and nothing sat today (Today offers its Sit card).
  *
  * The saved lesson is one not done, so its bookmark shows in the lists (a tick would hide it).
  * The last two days use other lessons when there are some, else the series' two again.
  */
-import type { ContentFile, Lesson } from '../../shared/content-schema';
+import { SIT_TIMER, type ContentFile, type Lesson } from '../../shared/content-schema';
 
 import { lessonsOfSeries, newestLessons } from '@/content/selectors';
 import { addDays, type DayEntry } from '@/day/record';
@@ -26,6 +27,8 @@ const nothing = { slug: 'sample-lesson', minutes: 12 };
 
 /** The minutes of yesterday's sample breathing session. */
 export const SAMPLE_BREATH_MINUTES = 3;
+/** The minutes of the sample sitting with the quiet timer, two days ago. */
+export const SAMPLE_SIT_MINUTES = 10;
 
 export function sampleProgress(content: ContentFile, today: string): { entries: DayEntry[]; practice: Practice } {
   // The first series with two lessons or more: its first two are done.
@@ -56,6 +59,10 @@ export function sampleProgress(content: ContentFile, today: string): { entries: 
     const yesterday = addDays(today, -1);
     entries.push({ day: yesterday, kind: 'breathe', ref: breath.slug, minutes: SAMPLE_BREATH_MINUTES, at: `${yesterday}T20:15:00.000Z` });
   }
+
+  // Two days ago, in the morning, ten minutes with the quiet timer (it needs no content).
+  const twoDaysAgo = addDays(today, -2);
+  entries.push({ day: twoDaysAgo, kind: 'sit', ref: SIT_TIMER, minutes: SAMPLE_SIT_MINUTES, at: `${twoDaysAgo}T07:10:00.000Z` });
 
   const answered = pick(inSeries[1], inSeries[0], others[0]).slug;
   return {

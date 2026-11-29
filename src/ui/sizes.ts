@@ -18,6 +18,7 @@ export const size = {
   hero: { width: 350, height: 440 }, // the big cover on Today
   swatch: 40, // a colour sample in the gallery
   readWidth: 280, // the widest a short centred sentence may run
+  lineWidth: 330, // the widest a line of a guided sitting runs on the player (Phase 8)
   candlelight: 460, // the soft circle of light behind a greeting
   breathScale: 1.06,
   // --- Phase 1: the content cards and the pages (docs/design/mockups.html)

@@ -1,8 +1,9 @@
 /**
- * You → History: the lessons done and the breathing sessions (Phase 7), grouped by day, the newest
- * first ("Today", "Yesterday", then "16 November"). A lesson is its row with the minutes recorded;
- * a session is a small tide disc, the exercise's title and its minutes. Something no longer in the
- * content is left out here, but it still lights its candle and counts in the totals.
+ * You → History: the lessons done, the breathing sessions (Phase 7) and the sittings (Phase 8),
+ * grouped by day, the newest first ("Today", "Yesterday", then "16 November"). A lesson is its row
+ * with the minutes recorded; a session is a small disc (tide for Breathe, iris for Meditate), its
+ * title ("A quiet timer" for the timer) and its minutes. Something no longer in the content is left
+ * out here, but it still lights its candle and counts in the totals.
  */
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
@@ -12,10 +13,11 @@ import { dayOf } from '@/content/selectors';
 import { useContent } from '@/content/store';
 import { useDays } from '@/day/store';
 import { routes, useBack } from '@/lib/nav';
+import { refOf, titleOf } from '@/meditate/words';
 import { historyDays } from '@/practice/progress';
 import { strings } from '@/strings';
 import { space } from '@/theme';
-import { Arrive, BreathRow, EmptyState, IconButton, LessonRow, Overline, Screen, Text } from '@/ui';
+import { Arrive, AuraRow, EmptyState, IconButton, LessonRow, Overline, Screen, Text } from '@/ui';
 
 export default function HistoryScreen() {
   const router = useRouter();
@@ -49,12 +51,23 @@ export default function HistoryScreen() {
                     marks={false}
                     onPress={() => router.push(routes.lesson(item.lesson.slug))}
                   />
-                ) : (
-                  <BreathRow
+                ) : item.kind === 'breathe' ? (
+                  <AuraRow
                     key={item.key}
-                    exercise={item.exercise}
+                    aura="tide"
+                    title={item.exercise.title}
                     line={strings.history.breathLine(item.minutes)}
+                    item={item.exercise}
                     onPress={() => router.push(routes.breath(item.exercise.slug))}
+                  />
+                ) : (
+                  <AuraRow
+                    key={item.key}
+                    aura="iris"
+                    title={titleOf(item.choice)}
+                    line={strings.history.sitLine(item.minutes)}
+                    item={item.choice.kind === 'sitting' ? item.choice.sitting : undefined}
+                    onPress={() => router.push(routes.sit(refOf(item.choice)))}
                   />
                 ),
               )}

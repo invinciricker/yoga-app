@@ -18,6 +18,11 @@ describe('sampleProgress', () => {
     expect(entries.filter((e) => e.kind === 'breathe').map((e) => [e.day, e.ref, e.minutes])).toEqual([['2026-11-16', 'long-exhale', 3]]);
   });
 
+  it('sits ten minutes with the quiet timer two days ago, and nothing today (Phase 8)', () => {
+    const { entries } = sampleProgress(content, today);
+    expect(entries.filter((e) => e.kind === 'sit').map((e) => [e.day, e.ref, e.minutes])).toEqual([['2026-11-15', 'timer', 10]]);
+  });
+
   it('does a lesson of 25 minutes today (Phase 6: the pre-filled answer shows)', () => {
     const { entries } = sampleProgress(content, today);
     expect(entries.filter((e) => e.day === today).map((e) => e.minutes)).toEqual([25]);

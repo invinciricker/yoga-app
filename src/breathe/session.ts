@@ -199,15 +199,5 @@ export function worthRecording(plan: Plan, clockMs: number): boolean {
 }
 
 // ------------------------------------------------------------------ the clock
-
-/**
- * The session's one clock. `since` is the moment (of a steady timer, such as performance.now) it
- * last started running, or null while paused; `before` is the time it ran before that.
- */
-export type Clock = { before: number; since: number | null };
-
-export const startClock = (now: number): Clock => ({ before: 0, since: now });
-export const clockMs = (clock: Clock, now: number): number => clock.before + (clock.since === null ? 0 : Math.max(0, now - clock.since));
-export const isRunning = (clock: Clock): boolean => clock.since !== null;
-export const pauseClock = (clock: Clock, now: number): Clock => (clock.since === null ? clock : { before: clockMs(clock, now), since: null });
-export const resumeClock = (clock: Clock, now: number): Clock => (clock.since !== null ? clock : { before: clock.before, since: now });
+// The clock is shared with Meditate's player since Phase 8: src/lib/clock.ts.
+export { clockMs, isRunning, pauseClock, resumeClock, startClock, type Clock } from '@/lib/clock';

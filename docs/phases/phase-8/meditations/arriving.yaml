@@ -1,0 +1,53 @@
+# A guided sitting. Written by Claude chat (the architect) on 29 Nov 2026 from published research.
+# Phase 8 copies this file, unchanged, to content/meditations/arriving/meditation.yaml.
+# Its format and the check's rules: docs/phases/phase-8.md, section 1 (then docs/CONTENT.md).
+# The folder name is the sitting's slug: permanent once published (the record of the day keeps it).
+#
+# A DRAFT for Maria to make her own: her words, her pace, later her voice. Drafts show only in the
+# preview app and on the web preview. To publish it, delete the line "draft: true"
+# (docs/ADDING-CONTENT.md). Without a recording, the lines appear one at a time, in silence, with a
+# soft chime, so they are written for eyes resting low on the screen, never closed.
+
+title: Arriving
+summary: Five quiet minutes with the breath.
+goodFor: Arriving, at any time
+order: 1
+suggest: [morning]
+draft: true
+minutes: 5
+posture: sit
+
+how: |
+  A short sitting to arrive: in the morning, before a lesson, or whenever the day feels scattered. Sit on a cushion, a chair or the edge of the bed, with your back tall but not stiff.
+
+  The words appear one at a time, with a soft chime and long quiet between them. Let your eyes rest low, near the screen, so that you can glance at each line.
+
+lines:
+  - at: "0:05"
+    text: "Sit so that you feel steady and awake. Let your hands rest wherever they are comfortable."
+  - at: "0:25"
+    text: "Let your gaze rest low, a little in front of you. Let your face soften."
+  - at: "0:50"
+    text: "Feel the weight of your body, and where it meets the floor or the chair."
+  - at: "1:20"
+    text: "Now notice your breathing, just as it is. There is nothing to change."
+  - at: "1:55"
+    text: "Find where you feel the breath most clearly: at the nose, in the chest or in the belly. Rest your attention there."
+  - at: "2:40"
+    text: "Your mind will wander. Noticing that it has is not a mistake: it is the moment of practice. Come back to the next breath."
+  - at: "3:25"
+    text: "If it helps, count each breath out, from one to ten, then start again at one."
+  - at: "4:00"
+    text: "Let the counting go. Just breathing, just sitting."
+  - at: "4:30"
+    text: "Stay with the breath until the bell. Then take your time."
+
+why:
+  level: promising
+  text: |
+    Resting attention on the breath, and coming back each time the mind wanders, is the most studied kind of meditation. In one trial, beginners who did 13 minutes of guided practice a day felt less low and less anxious after eight weeks, and did better on tests of attention and memory, than people who listened to podcasts instead. After four weeks, the difference was not there yet.
+
+    Reviews of whole courses of this kind of practice find small to moderate drops in anxiety, low mood and pain, and no more than other active treatments, such as exercise.
+  sources:
+    - "Basso, McHale, Ende, Oberlin and Suzuki (2019). Brief, daily meditation enhances attention, memory, mood, and emotional regulation in non-experienced meditators. Behavioural Brain Research, 356, 208–220."
+    - "Goyal, Singh, Sibinga and others (2014). Meditation programs for psychological stress and well-being: a systematic review and meta-analysis. JAMA Internal Medicine, 174(3), 357–368."

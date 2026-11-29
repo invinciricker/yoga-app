@@ -2,7 +2,7 @@
  * The record of the day: one list of the things a person did, each on one local calendar day.
  * A day's candle is lit as soon as anything is done on it (docs/V2.md, "One day, four small things").
  * Lessons write "move" entries, the Journal "write" entries (Phase 5), Breathe "breathe" entries
- * (Phase 7); Meditate will write "sit" entries.
+ * (Phase 7), Meditate "sit" entries (Phase 8).
  *
  * Pure functions only: give them the list and today's day, get an answer. Tested in record.test.ts.
  * Days are "YYYY-MM-DD" text in the phone's own calendar (dayOf in src/content/selectors.ts) and are
@@ -20,7 +20,10 @@ export type DayEntry = {
   /** The phone's calendar day, "2026-11-17". */
   day: string;
   kind: DayKind;
-  /** What it was: for "move", the lesson's slug; for "breathe", the exercise's slug. */
+  /**
+   * What it was: for "move", the lesson's slug; for "breathe", the exercise's slug; for "sit", the
+   * sitting's slug, or "timer" for the quiet timer (SIT_TIMER in shared/content-schema.ts).
+   */
   ref: string;
   /** Whole minutes, at least 1. */
   minutes: number;
@@ -172,4 +175,14 @@ export function lessonEntry(lesson: { slug: string; minutes: number }, now: Date
  */
 export function breatheEntry(slug: string, minutes: number, now: Date, at: string = now.toISOString()): DayEntry {
   return { day: dayText(now), kind: 'breathe', ref: slug, minutes: Math.max(1, Math.round(minutes)), at };
+}
+
+/**
+ * The entry a sitting writes (Phase 8): `ref` is the sitting's slug, or "timer" for the quiet timer.
+ * Exactly like a breathing session's: on the day of `now` (the moment its closing screen opens, so
+ * a sitting that ends after midnight counts on the day it ended), the whole minutes sat (at least
+ * 1), and `at` naming the session, so opening the closing screen again never writes twice.
+ */
+export function sitEntry(ref: string, minutes: number, now: Date, at: string = now.toISOString()): DayEntry {
+  return { day: dayText(now), kind: 'sit', ref, minutes: Math.max(1, Math.round(minutes)), at };
 }

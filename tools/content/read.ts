@@ -6,7 +6,7 @@
  *      plain sentence;
  *   2. turn the Markdown text into blocks.
  * The guided journals (content/guided-journals/) are read by journals.ts, the breathing exercises
- * (content/breath/) by breath.ts.
+ * (content/breath/) by breath.ts, the guided sittings (content/meditations/) by meditations.ts.
  * It prepares no picture and writes nothing, so it is fast: `npm run content:check` uses it alone,
  * and the build (build.ts) starts from its result.
  */
@@ -26,6 +26,7 @@ import {
 } from '../../shared/content-schema';
 import { readBreath, type BreathItem } from './breath';
 import { readGuidedJournals, type GuidedJournalItem } from './journals';
+import { readMeditations, type MeditationItem } from './meditations';
 import { markdownToBlocks, type DraftBlock } from './markdown';
 import { checkPicture } from './pictures';
 import { problemsFromZod, type Problem } from './problems';
@@ -56,6 +57,8 @@ export type Loaded = {
   guidedJournals: GuidedJournalItem[];
   /** The breathing exercises (Phase 7), by folder name. */
   breath: BreathItem[];
+  /** The guided sittings (Phase 8), by folder name. */
+  meditations: MeditationItem[];
 };
 
 export type ReadResult = { loaded?: Loaded; problems: Problem[] };
@@ -221,6 +224,7 @@ export async function readContent(contentDir: string, shownRoot = 'content'): Pr
   const journal = await readFolders(contentDir, shownRoot, 'journal', 'entry.md', journalSource, problems, new Set());
   const guidedJournals = await readGuidedJournals(contentDir, shownRoot, problems);
   const breath = await readBreath(contentDir, shownRoot, problems);
+  const meditations = await readMeditations(contentDir, shownRoot, problems);
 
   // --- things that point to each other
   const placeTaken = new Map<string, LessonItem>(); // "series#order" → the lesson already there
@@ -259,5 +263,5 @@ export async function readContent(contentDir: string, shownRoot = 'content'): Pr
   }
 
   if (problems.length > 0 || !site || !studio) return { problems };
-  return { loaded: { site, studio, series, lessons, journal, guidedJournals, breath }, problems };
+  return { loaded: { site, studio, series, lessons, journal, guidedJournals, breath, meditations }, problems };
 }

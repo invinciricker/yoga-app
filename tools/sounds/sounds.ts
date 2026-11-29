@@ -1,5 +1,6 @@
 /**
- * The app's three sounds, made from plain arithmetic (docs/phases/phase-7.md, section 7): nothing
+ * The app's four sounds, made from plain arithmetic (docs/phases/phase-7.md, section 7, and
+ * docs/phases/phase-8.md, section 7): nothing
  * recorded, nothing downloaded, nothing licensed. Pure functions: the same code always gives the
  * same bytes, which is what sounds.test.ts checks against the files in assets/sounds/.
  *
@@ -9,15 +10,18 @@
  *   bell.wav   a struck bowl: a low tone at 220 Hz, slowly beating, with three quieter partials at
  *              bell-like ratios (2.7, 5.4 and 8.9 times), each fading at its own speed, the low one
  *              slowest; about 4 seconds. The start and the end of a session (Phase 8 reuses it).
+ *   chime.wav  a small high bell for a line of a sitting (Phase 8): a tone at 660 Hz with two
+ *              quieter partials at 2.7 and 5.4 times, each fading at its own speed, the low one
+ *              slowest; about 2 seconds, and softer than the tones and the bowl.
  *
- * Small 16-bit mono WAV files at 22,050 samples a second: the highest partial (about 1,960 Hz) is
- * far below the limit that rate can hold (11,025 Hz).
+ * Small 16-bit mono WAV files at 22,050 samples a second: the highest partial (the chime's, about
+ * 3,560 Hz) is far below the limit that rate can hold (11,025 Hz).
  */
 
 export const SAMPLE_RATE = 22050;
 
 /** How loud each sound is at its loudest, as a share of full scale (a quarter, for the tones). */
-export const PEAK = { tone: 0.25, bell: 0.3 } as const;
+export const PEAK = { tone: 0.25, bell: 0.3, chime: 0.15 } as const;
 
 /** One part of a sound: a sine at `ratio` times the base pitch, `level` loud, fading with `fade` seconds. */
 type Partial = { ratio: number; level: number; fade: number };
@@ -62,6 +66,17 @@ export const recipes = {
     rise: 0.004,
     length: 4,
     peak: PEAK.bell,
+  },
+  chime: {
+    hz: 660,
+    partials: [
+      { ratio: 1, level: 1, fade: 0.6 },
+      { ratio: 2.7, level: 0.35, fade: 0.3 },
+      { ratio: 5.4, level: 0.15, fade: 0.15 },
+    ],
+    rise: 0.003,
+    length: 2,
+    peak: PEAK.chime,
   },
 } satisfies Record<string, Recipe>;
 
