@@ -28,6 +28,13 @@ Adding a lesson, a tip, a note, a photo or a class time **never needs a code ses
 9. Branch `content/<slug>`, one pull request that touches **only `content/`**. The description starts with "In short" (what was added, in two sentences), then "Guessed" (anything you chose for Maria), then "To check" (where it will appear in the app).
 10. If the owner said "publish it", and the checks are green, say that it is ready to merge. Never merge yourself.
 
+## When Maria approves a draft
+
+Some content was written by the architect and waits for Maria: the breathing exercise "Alternate nostril" and the guided sittings (Phase 8). They are `draft: true`, so only the preview app shows them.
+- If Maria says "publish it as it is": delete the line `draft: true`, nothing else.
+- If she rewords it: write her words, keeping her voice (step 4 below), and keep the rules of `docs/CONTENT.md` (for a sitting: lines at least 15 seconds apart, the last one at least 30 seconds before the end). Then delete `draft: true`.
+- If she recorded a sitting: do not add the recording yet. Tell the owner: playing her voice needs a short brief from the architect first.
+
 ## Changing or removing something
 
 - Change the text, the photo or the video freely. **Never change a slug.**

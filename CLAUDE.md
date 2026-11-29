@@ -67,8 +67,8 @@ My message names the phase. If it does not, build the first phase that "State" d
 4. My practice: marking a lesson done, "how did that feel", candles, saved lessons. Done.
 5. Journal, part one: free pages, the guided engine, the Gratitude journal; Today offers a page. Done.
 6. Journal, part two: the Habit and Health journals, and what the journal format learns for them. Done.
-7. Breathe: exercises and the pacer, Today's Breathe card, and the sounds. Needs a new build. Brief ready.
-8. Meditate: the timer and guided sittings.
+7. Breathe: exercises and the pacer, Today's Breathe card, and the sounds. A new build (0.2.0). Done.
+8. Meditate: the timer and guided sittings, in silence until Maria records. Over the air, on the 0.2.0 build. Brief ready.
 9. Feedback reaches Maria: the reactions go online, Maria's sign-in and her totals.
 10. Notifications: one daily nudge, and a nudge when Maria posts.
 11. The Play Store. May start any time after Phase 4.

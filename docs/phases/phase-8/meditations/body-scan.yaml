@@ -1,0 +1,59 @@
+# A guided sitting. Written by Claude chat (the architect) on 29 Nov 2026 from published research.
+# Phase 8 copies this file, unchanged, to content/meditations/body-scan/meditation.yaml.
+# Its format and the check's rules: docs/phases/phase-8.md, section 1 (then docs/CONTENT.md).
+# The folder name is the sitting's slug: permanent once published (the record of the day keeps it).
+#
+# A DRAFT for Maria to make her own: her words, her pace, later her voice. Drafts show only in the
+# preview app and on the web preview. To publish it, delete the line "draft: true"
+# (docs/ADDING-CONTENT.md). Without a recording, the lines appear one at a time, in silence, with a
+# soft chime, so they are written for eyes resting low on the screen, never closed.
+
+title: Body scan
+summary: A slow walk of attention, feet to head.
+goodFor: Coming back to the body
+order: 2
+draft: true
+minutes: 10
+posture: sit
+
+how: |
+  A slow walk of attention through the body, from the feet to the top of the head. Sit comfortably, on a cushion or a chair, with your feet on the floor.
+
+  The words appear one at a time, with a soft chime. Let your eyes rest low, near the screen. There is nothing in particular to feel: whatever you notice, or do not notice, is fine.
+
+lines:
+  - at: "0:05"
+    text: "Sit comfortably and let your gaze rest low. This is a slow walk of attention through the body."
+  - at: "0:30"
+    text: "Begin with your feet. Notice whatever is there: warmth, coolness, pressure, tingling, or nothing much. All of it is fine."
+  - at: "1:20"
+    text: "Move up to your ankles and your calves. Notice them, without needing them to feel any particular way."
+  - at: "2:05"
+    text: "Now your knees and your thighs. Feel their weight, and where they touch the floor or the chair."
+  - at: "2:50"
+    text: "Your hips, and the base of your back. Let the floor or the chair hold you."
+  - at: "3:35"
+    text: "Your belly. Notice it moving gently as you breathe."
+  - at: "4:20"
+    text: "Your chest and your upper back. Feel the breath there too."
+  - at: "5:10"
+    text: "Your hands, your arms, your shoulders. If they are tight, let them be tight. Just notice."
+  - at: "6:00"
+    text: "Your neck and your throat. Then your jaw: it may soften by itself once you notice it."
+  - at: "6:50"
+    text: "Your face: around the eyes, the cheeks, the forehead. Then the top of your head."
+  - at: "7:40"
+    text: "Now feel the whole body at once, sitting here, breathing."
+  - at: "8:30"
+    text: "If your mind wandered along the way, that is normal. Each time you came back, you were practising."
+  - at: "9:20"
+    text: "Stay with the whole body until the bell."
+
+why:
+  level: early
+  text: |
+    The body scan, moving attention slowly through the body, is one part of the best-known course of mindfulness meditation. On its own, it has been studied far less. A review of fourteen studies in 2022 found only a small effect, on mindfulness itself, and judged the studies to be of low quality.
+
+    So this is a gentle practice to try, not one with strong evidence of its own.
+  sources:
+    - "Gan, Zhang and Chen (2022). The effects of body scan meditation: a systematic review and meta-analysis. Applied Psychology: Health and Well-Being, 14(3), 1062–1080."

@@ -1,0 +1,59 @@
+# A guided sitting. Written by Claude chat (the architect) on 29 Nov 2026 from published research.
+# Phase 8 copies this file, unchanged, to content/meditations/kindness/meditation.yaml.
+# Its format and the check's rules: docs/phases/phase-8.md, section 1 (then docs/CONTENT.md).
+# The folder name is the sitting's slug: permanent once published (the record of the day keeps it).
+#
+# A DRAFT for Maria to make her own: her words, her pace, later her voice. Drafts show only in the
+# preview app and on the web preview. To publish it, delete the line "draft: true"
+# (docs/ADDING-CONTENT.md). Without a recording, the lines appear one at a time, in silence, with a
+# soft chime, so they are written for eyes resting low on the screen, never closed.
+# The wishes follow the old loving-kindness practice; the words are this app's own.
+
+title: Kindness
+summary: A few kind wishes, for you and for others.
+goodFor: Warming up a cold day
+order: 3
+draft: true
+minutes: 8
+posture: sit
+
+how: |
+  An old practice: silently wishing well, first to yourself, then to people you know, then to everyone. Sit comfortably.
+
+  The words appear one at a time, with a soft chime. Say the wishes in your head, slowly, in your own words if you prefer. If a feeling of warmth comes, good; if not, the wish is enough.
+
+lines:
+  - at: "0:05"
+    text: "Sit comfortably and let your gaze rest low. This sitting offers a few kind wishes, first to yourself, then to others."
+  - at: "0:35"
+    text: "Breathe easily. Let a little warmth come into your face, as if you were about to greet a friend."
+  - at: "1:05"
+    text: "Silently, say to yourself: may I be safe. May I be well. May I be at ease."
+  - at: "1:45"
+    text: "If the words feel empty, that is all right. The wish matters more than the feeling."
+  - at: "2:25"
+    text: "Now think of someone who has been good to you. Picture their face."
+  - at: "2:50"
+    text: "Offer them the same wishes: may you be safe. May you be well. May you be at ease."
+  - at: "3:45"
+    text: "Now someone you hardly know: a neighbour, a face from the bus or the shop."
+  - at: "4:10"
+    text: "May you be safe. May you be well. May you be at ease."
+  - at: "5:00"
+    text: "If you like, someone you find difficult. Only if it feels possible today; otherwise, stay with the last person."
+  - at: "5:30"
+    text: "May you be safe. May you be well. May you be at ease."
+  - at: "6:20"
+    text: "Now let the wish spread wide, to everyone, everywhere: may we all be safe, and well, and at ease."
+  - at: "7:10"
+    text: "Rest here, breathing, until the bell."
+
+why:
+  level: promising
+  text: |
+    Loving-kindness meditation comes from the Buddhist tradition: wishing well to yourself and to others, in silence. Across 24 studies, practising it raised everyday positive feelings by a medium amount, compared with people who were waiting to start.
+
+    Another review, of 22 trials, found that it eased low mood moderately. Most of those trials were small, so the true size of the effect is uncertain.
+  sources:
+    - "Zeng, Chiu, Wang, Oei and Leung (2015). The effect of loving-kindness meditation on positive emotions: a meta-analytic review. Frontiers in Psychology, 6, 1693."
+    - "Galante, Galante, Bekkers and Gallacher (2014). Effect of kindness-based meditation on health and well-being: a systematic review and meta-analysis. Journal of Consulting and Clinical Psychology, 82(6), 1101–1114."
