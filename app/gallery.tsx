@@ -164,7 +164,7 @@ function PacerFrame({ label, scale: at, left: rest, state }: { label: string; sc
           <BreathStage
             scale={scale}
             left={left}
-            leftLabel={strings.breathe.timeLeft(2)}
+            leftLabel={strings.common.timeLeft(2)}
             state={state}
             sound={false}
             onToggleSound={() => {}}

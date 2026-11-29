@@ -18,6 +18,12 @@ describe('areasWithContent', () => {
     expect(areasWithContent(contentFile.parse({ ...rawTestContent, breath: [] })).breathe).toBe(false);
   });
 
+  it('keeps Meditate open with no sitting at all: the quiet timer needs no content (Phase 8)', () => {
+    const { meditations: _, ...before } = rawTestContent;
+    expect(areasWithContent(contentFile.parse(before)).meditate).toBe(true);
+    expect(areasWithContent(contentFile.parse({ ...rawTestContent, meditations: [] })).meditate).toBe(true);
+  });
+
   it('keeps the Journal as it is built', () => {
     expect(areasWithContent(contentFile.parse(rawTestContent)).journal).toBe(true);
   });

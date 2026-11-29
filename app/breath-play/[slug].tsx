@@ -279,7 +279,7 @@ function Session({ exercise, minutes, show }: { exercise: BreathExercise; minute
     <BreathStage
       scale={scale}
       left={left}
-      leftLabel={strings.breathe.timeLeft(minutesLeft)}
+      leftLabel={strings.common.timeLeft(minutesLeft)}
       state={state}
       sound={sound}
       onToggleSound={toggleSound}

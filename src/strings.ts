@@ -29,6 +29,8 @@ export const strings = {
     // One quiet line under the title when the content could not be refreshed.
     offline: 'Showing your saved copy.',
     minutes: (n: number) => `${n} min`,
+    // Read aloud for a player's thin line at the bottom, and written when paused (Meditate): no numbers counting down.
+    timeLeft: (minutes: number) => (minutes <= 1 ? 'Less than a minute left' : `About ${minutes} minutes left`),
     months: [
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December',
@@ -390,11 +392,77 @@ export const strings = {
     tapToPause: 'Tap anywhere to pause',
     soundOn: 'Sound on',
     soundOff: 'Sound off',
-    // Read aloud by a screen reader for the thin line at the bottom (no numbers on screen).
-    timeLeft: (minutes: number) => (minutes <= 1 ? 'Less than a minute left' : `About ${minutes} minutes left`),
     // The closing screen.
     closing: 'Breathe easy.',
     closingLine: (minutes: number, title: string) => `${minutes === 1 ? '1 minute' : `${minutes} minutes`} of ${title}`,
+    close: 'Done',
+  },
+  // Meditate (docs/phases/phase-8.md): the quiet timer and the guided sittings.
+  meditate: {
+    title: 'Meditate',
+    // The one suggestion on the tab, by the time of day (src/lib/greeting.ts).
+    forPart: { morning: 'For this morning', afternoon: 'For this afternoon', evening: 'For this evening' },
+    beginFor: (minutes: number) => `Begin · ${minutes} min`,
+    doneToday: 'Done today',
+    // Today's card.
+    cardOverline: (minutes: number) => `Sit · ${minutes} min`,
+    // The quiet timer: the app's own, needing no content.
+    timer: {
+      title: 'A quiet timer',
+      summary: 'A bell to begin, a bell to end.',
+      shelfLine: '3 to 20 min',
+      goodFor: 'In silence, any time',
+    },
+    // "8 min · Sitting", "12 min · Lying down".
+    facts: (minutes: number, posture: 'sit' | 'lie') => `${minutes} min · ${posture === 'lie' ? 'Lying down' : 'Sitting'}`,
+    // A page: the timer's or a sitting's.
+    overline: 'Meditate',
+    howToSit: 'How to sit',
+    // The timer's "How to sit", in three paragraphs.
+    howToSitText: [
+      'Sit on a cushion, a chair or the edge of the bed, so that your back can be tall without effort. Rest your hands. Let your eyes close, or rest them low.',
+      'Let the breath come and go by itself, and rest your attention on it. When you notice that your mind has wandered, and it will, many times, come back to the next breath, kindly. Coming back is the practice.',
+      'Start short: a few minutes most days is easier to keep than a long sitting now and then.',
+    ],
+    length: 'Length',
+    lengthChip: (minutes: number) => `${minutes} min`,
+    begin: 'Begin',
+    halfway: 'Halfway bell',
+    halfwayLine: 'One bell in the middle, to come back.',
+    vibration: 'Vibration',
+    vibrationTimer: 'A light tick in the hand with each bell.',
+    vibrationSitting: 'A light tick in the hand with each bell and each line.',
+    why: 'Why this works',
+    sources: 'The research behind it',
+    // The timer's "Why this works": the app's own words (the architect's), level promising.
+    timerWhy: [
+      'Most of what is known comes from courses of mindfulness meditation, often eight weeks long. Across 47 careful trials, they eased anxiety, low mood and pain a little, and no more than other active treatments, such as exercise. In one trial, beginners who practised for 13 minutes a day felt better and paid attention better after eight weeks, though not yet after four: it takes a while.',
+      'Sitting is not always pleasant. In a careful study of an eight-week course, about a third of people had a stretch of practice that got in the way of their day for a while, and 6 to 14 in 100 had effects that lasted more than a month, about as often as with other talking treatments. If that happens to you, stop, and talk to someone you trust.',
+    ],
+    timerSources: [
+      'Goyal, Singh, Sibinga and others (2014). Meditation programs for psychological stress and well-being: a systematic review and meta-analysis. JAMA Internal Medicine, 174(3), 357–368.',
+      'Basso, McHale, Ende, Oberlin and Suzuki (2019). Brief, daily meditation enhances attention, memory, mood, and emotional regulation in non-experienced meditators. Behavioural Brain Research, 356, 208–220.',
+      'Britton, Lindahl, Cooper, Canby and Palitsky (2021). Defining and measuring meditation-related adverse effects in mindfulness-based programs. Clinical Psychological Science, 9(6), 1185–1204.',
+    ],
+    keepOpen: 'Keep the app open while you sit: the screen stays on, dimmed. Leaving the app pauses the sitting.',
+    safety: 'If sitting stirs up something difficult, open your eyes and stop. That is always all right. This is a practice, not a treatment.',
+    gone: 'This sitting is no longer here.',
+    toMeditate: 'Back to Meditate',
+    // The player.
+    settle: 'Settle in',
+    settleLine: {
+      timer: 'Let your eyes close, or rest them low.',
+      sit: 'Let your eyes rest low, near the screen. The words come slowly.',
+      lie: 'Lie down where you can see the screen. The words come slowly.',
+    },
+    paused: 'Paused',
+    goOn: 'Go on',
+    stop: 'Stop',
+    pause: 'Pause',
+    // The closing screen.
+    closing: 'Welcome back.',
+    closingTimer: (minutes: number) => `${minutes === 1 ? '1 minute' : `${minutes} minutes`} of sitting`,
+    closingSitting: (minutes: number, title: string) => `${minutes === 1 ? '1 minute' : `${minutes} minutes`} of ${title}`,
     close: 'Done',
   },
   // You: the person's own page (settings now; more in later phases).
@@ -429,6 +497,8 @@ export const strings = {
     yesterday: 'Yesterday',
     // A breathing session (Phase 7): "3 min · Breathe".
     breathLine: (minutes: number) => `${minutes} min · Breathe`,
+    // A sitting (Phase 8): "10 min · Meditate".
+    sitLine: (minutes: number) => `${minutes} min · Meditate`,
   },
   // You → Delete my data. A page of its own, not a pop-up.
   deleteData: {

@@ -6,6 +6,7 @@ import {
   longestStreak,
   nextStep,
   parseEntries,
+  sitEntry,
   streak,
   totals,
   week,
@@ -186,17 +187,20 @@ describe('nextStep', () => {
   const today = '2026-11-17';
   const all = { breathe: true, meditate: true, journal: true };
 
-  it('in Phase 7 (Breathe and the Journal built): breath after a lesson, then a line in the journal', () => {
+  it('in Phase 8 (everything built): breath after a lesson, then a sitting, then a line in the journal', () => {
     expect(nextStep('move', [], today, areas)).toBe('breathe');
-    expect(nextStep('move', [did(today, 'box', 3, 'breathe')], today, areas)).toBe('write');
-    expect(nextStep('move', [did(today, 'box', 3, 'breathe'), did(today, 'page-1', 2, 'write')], today, areas)).toBeUndefined();
-    // After breathing, Meditate is not built yet: "Write a line about it?", or nothing.
-    expect(nextStep('breathe', [], today, areas)).toBe('write');
-    expect(nextStep('breathe', [did(today, 'page-1', 2, 'write')], today, areas)).toBeUndefined();
+    expect(nextStep('move', [did(today, 'box', 3, 'breathe')], today, areas)).toBe('sit');
+    expect(nextStep('move', [did(today, 'box', 3, 'breathe'), did(today, 'timer', 5, 'sit')], today, areas)).toBe('write');
+    // After breathing: "Sit for five?" while nothing was sat today, then "Write a line about it?".
+    expect(nextStep('breathe', [], today, areas)).toBe('sit');
+    expect(nextStep('breathe', [did(today, 'timer', 5, 'sit')], today, areas)).toBe('write');
+    // After a sitting, only "Write a line about it?", or nothing.
+    expect(nextStep('sit', [], today, areas)).toBe('write');
+    expect(nextStep('sit', [did(today, 'page-1', 2, 'write')], today, areas)).toBeUndefined();
   });
 
-  it('skips Breathe when it has nothing to show (useAreas): a line in the journal after a lesson', () => {
-    expect(nextStep('move', [], today, { ...areas, breathe: false })).toBe('write');
+  it('skips Breathe when it has nothing to show (useAreas): a sitting after a lesson', () => {
+    expect(nextStep('move', [], today, { ...areas, breathe: false })).toBe('sit');
   });
 
   it('offers the next kind in the order move → breathe → sit → write', () => {
@@ -265,5 +269,24 @@ describe('lessonEntry', () => {
     const entry = lessonEntry({ slug: 'wind-down', minutes: 12 }, new Date(2026, 10, 30, 0, 1));
     expect(entry.day).toBe('2026-11-30');
     expect(streak([did('2026-11-29'), entry], '2026-11-30')).toBe(2);
+  });
+});
+
+describe('sitEntry', () => {
+  it('names the timer "timer" and a sitting by its slug, in whole minutes, at least 1', () => {
+    const now = new Date(2026, 10, 29, 7, 30);
+    expect(sitEntry('timer', 10, now, 'session-1')).toEqual({ day: '2026-11-29', kind: 'sit', ref: 'timer', minutes: 10, at: 'session-1' });
+    expect(sitEntry('kindness', 0, now).minutes).toBe(1);
+    expect(sitEntry('kindness', 8, now).at).toBe(now.toISOString());
+  });
+
+  it('a sitting that ends after midnight counts on the day it ended', () => {
+    const entry = sitEntry('before-sleep', 12, new Date(2026, 10, 30, 0, 4));
+    expect(entry.day).toBe('2026-11-30');
+  });
+
+  it('is read back like every other entry', () => {
+    const entry = sitEntry('timer', 5, new Date(2026, 10, 29, 9));
+    expect(parseEntries(JSON.parse(JSON.stringify([entry])))).toEqual([entry]);
   });
 });
