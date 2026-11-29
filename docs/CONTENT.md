@@ -13,6 +13,7 @@ content/
   journal/<slug>/entry.md         a tip or a note
   guided-journals/<slug>/journal.yaml   a guided journal (Gratitude…): its pages and their questions
   breath/<slug>/breath.yaml       a breathing exercise (Phase 7): its steps, how to do it, why it works
+  meditations/<slug>/meditation.yaml   a guided sitting (Phase 8): its length, its lines in time, why it works
 ```
 
 - A **slug** is the folder's name: lowercase letters, digits and single dashes (`evening-wind-down`). It is the lesson's permanent address. It never changes after publication: reactions, saved lessons and progress on people's phones are filed under it.
@@ -208,6 +209,40 @@ why:                                # "Why this works", one tap away
 
 **Older apps.** `breath` is optional in `content.json`, and an app built before Phase 7 ignores it (its reader drops keys it does not know). A Phase 7 app reads the exercises leniently: an exercise whose steps it cannot read entirely (a `do` it does not know) is left out whole, because a pacer must never skip a step; a `via`, `side` or `level` it does not know is left out of the words, not the exercise; unknown lines are ignored. The app checks the rules of the breath again: nothing fast ever reaches the pacer.
 
+## A guided sitting: `content/meditations/<slug>/meditation.yaml`
+
+Added 29 Nov 2026 (Phase 8). The whole file is YAML, like a breathing exercise. The folder's name is the sitting's slug, **permanent once published**: the record of the day keeps it on people's phones. **`timer` is not allowed** as a folder name: it is the app's own quiet timer in the record of the day. The four sittings written by the architect are the full examples. Until Maria records her voice, the lines appear one at a time, in silence, each with a soft chime, so write them for eyes resting low on the screen, never closed.
+
+```yaml
+title: Arriving                       # 40 characters at most
+summary: Five quiet minutes with the breath.   # the line on cards and rows, 80 at most
+goodFor: Arriving, at any time        # 40 at most
+order: 1                              # its place on the Meditate tab, after the timer, 1 first
+suggest: [morning]                    # optional: offered at that time of day: morning | afternoon | evening
+# draft: true                         # only the preview app shows it
+minutes: 5                            # how long it lasts after the start bell: a whole number from 3 to 30
+posture: sit                          # optional: sit (when absent) | lie
+how: |                                # how to sit, Markdown, 1200 at most
+  A short sitting to arrive…
+lines:                                # 1 to 40, in time order
+  - at: "0:05"                        # minutes and seconds from the start bell, IN QUOTES
+    text: "Sit so that you feel steady and awake."   # 160 at most
+  - at: "0:25"
+    text: "Let your gaze rest low, a little in front of you."
+why:                                  # "Why this works", exactly as for a breathing exercise
+  level: promising                    # strong | promising | early | traditional
+  text: |                             # Markdown, 1500 at most
+    Resting attention on the breath…
+  sources:                            # 1 to 6, plain text, 400 at most each
+    - "Author (2019). Title. Journal, 356, 208–220."
+```
+
+**The time.** The sitting begins with a bell, after ten seconds to settle in, and ends with a bell exactly `minutes` later. The lines keep their time from the start bell: the first at "0:05" or later, each at least 15 seconds after the one before, the last at least 30 seconds before the end, so the bell follows a moment of quiet. A line stays on screen until the next one, and fades after 30 seconds.
+
+**The check refuses**, one plain sentence each: a folder name that is not a slug, or `timer`; `minutes` that are not a whole number from 3 to 30; an `at` that is not minutes and seconds as text (`at: "1:30"`); the first line before "0:05"; a line less than 15 seconds after the one before, or not after it; a line less than 30 seconds before the end; more than 40 lines, or a line over 160 characters; an unknown `posture`, `level` or time of day; a missing `title`, `summary`, `goodFor`, `order`, `minutes`, `how`, `lines` or `why`; pictures, tables or HTML in the Markdown; and **more than 8 sittings without `draft`** (`docs/V2.md`, limit 2).
+
+**Older apps.** `meditations` is optional in `content.json`, and an app built before Phase 8 ignores it (its reader drops keys it does not know). A Phase 8 app reads the sittings leniently: unknown lines of the file are ignored; a sitting whose `minutes` it cannot read is left out whole; a line it cannot read, or one that falls outside the sitting, is dropped and the sitting stays (a line is a caption: the bells still keep the time); an unknown `posture` reads as `sit`; an unknown `level` is left out of the words.
+
 ## Maria's page: `content/studio/studio.md`
 
 Everything is optional except `name`; a block with nothing in it is not shown.
@@ -279,6 +314,7 @@ The build (`tools/content/build.ts`, Phase 1) writes `content/v1/content.json` a
 6. `content.json` leaves out everything with `draft: true` (and a series left with no lesson). `preview.json` keeps drafts, with `draft: true` on them.
    Guided journals (Phase 5) go under the key `guidedJournals`, sorted by `order` then slug, with their defaults filled in and every `intro` and `note` text turned into blocks; drafts in `preview.json` only.
    Breathing exercises (Phase 7) go under the key `breath`, sorted by `order` then slug, with `how` and `why.text` turned into blocks; drafts in `preview.json` only.
+   Guided sittings (Phase 8) go under the key `meditations`, sorted by `order` then slug, with each line's `at` in whole seconds (`"1:30"` → `90`), `posture` filled in, and `how` and `why.text` turned into blocks; drafts in `preview.json` only.
 7. Print a summary: counts, the list of drafts, the list of samples. With `--release`, exit with an error if any sample remains.
 8. Warn when `content.json` is larger than 400 KB: it is time to ask the architect about splitting it.
 
