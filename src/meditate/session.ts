@@ -26,6 +26,8 @@ export const RECORD_FROM_MS = 60_000;
 export const TIMER_LENGTHS = [3, 5, 10, 15, 20] as const;
 export type TimerLength = (typeof TIMER_LENGTHS)[number];
 export const DEFAULT_TIMER_LENGTH: TimerLength = 5;
+/** "Sit for five?" after a breath or a lesson, and Today's card: the timer for 5 minutes, whatever was chosen last. */
+export const SIT_FOR_FIVE: TimerLength = 5;
 
 // ---- How the player moves (section 4). Named here so that no screen carries a loose number.
 /** The settle-in words fade out over this, once the bell has rung. */
@@ -87,6 +89,8 @@ export type SitMoment =
       left: number;
       /** The line on screen, if any: its place in the plan, and its words. */
       line: { index: number; text: string } | undefined;
+      /** The latest line whose moment has come, even once it has gone (so the stage can fade it out). */
+      last: { index: number; text: string } | undefined;
     }
   | { phase: 'end' };
 
@@ -104,12 +108,8 @@ export function momentAt(plan: SitPlan, ms: number): SitMoment {
   const sitMs = ms - SETTLE_MS;
   const index = lastLineAt(plan, ms);
   const showing = index >= 0 && ms < plan.lines[index].atMs + LINE_SHOWS_MS;
-  return {
-    phase: 'sit',
-    sitMs,
-    left: 1 - sitMs / plan.sittingMs,
-    line: showing ? { index, text: plan.lines[index].text } : undefined,
-  };
+  const last = index >= 0 ? { index, text: plan.lines[index].text } : undefined;
+  return { phase: 'sit', sitMs, left: 1 - sitMs / plan.sittingMs, line: showing ? last : undefined, last };
 }
 
 /**
@@ -165,4 +165,14 @@ export function worthRecording(ms: number): boolean {
 export function minutesLeft(plan: SitPlan, ms: number): number {
   const left = plan.totalMs - Math.max(SETTLE_MS, Math.min(plan.totalMs, ms));
   return Math.ceil(left / 60_000);
+}
+
+/**
+ * How bright the room is after `sitMs` of an unbroken sitting: full while the settle-in words fade,
+ * then falling evenly to DIM_LIGHT over DIM_MS. For a still picture (&show= and the gallery); the
+ * player itself animates it.
+ */
+export function lightAt(sitMs: number): number {
+  const into = Math.min(1, Math.max(0, (sitMs - SETTLE_FADE_MS) / DIM_MS));
+  return 1 - (1 - DIM_LIGHT) * into;
 }

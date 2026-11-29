@@ -4,8 +4,10 @@
  * full minute was breathed. Always dark, like the lesson's, its overline and small icons in the
  * Breathe colour:
  *   the week's candles with today's lit, a short line, "3 minutes of Long exhale", at most one next
- *   step (nextStep('breathe'): in Phase 7 only "Write a line about it?", opening a free page with
- *   "After practice" chosen), then "Done". No "How did that feel?": that question is for Maria's lessons.
+ *   step (nextStep('breathe'): "Sit for five?", opening the quiet timer's player for 5 minutes in
+ *   place of this screen, while nothing was sat today (Phase 8); else "Write a line about it?",
+ *   opening a free page with "After practice" chosen), then "Done". No "How did that feel?": that
+ *   question is for Maria's lessons.
  *
  * THE RECORD. The session is written in the record of the day when this screen opens, on the day it
  * opens (a session that ends after midnight counts on the day it ended). `at` names the session: if
@@ -17,6 +19,8 @@ import { Wind } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { SIT_TIMER } from '../../shared/content-schema';
+
 import { slugsForStaticPages } from '@/content/load';
 import { dayOf } from '@/content/selectors';
 import { useContent } from '@/content/store';
@@ -24,6 +28,7 @@ import { breatheEntry, nextStep, streak, week } from '@/day/record';
 import { useDays } from '@/day/store';
 import { useAreas } from '@/lib/areas';
 import { routes, useBack } from '@/lib/nav';
+import { SIT_FOR_FIVE } from '@/meditate/session';
 import { strings } from '@/strings';
 import { space } from '@/theme';
 import { useDarkTop } from '@/theme/statusBar';
@@ -87,7 +92,9 @@ function BreatheDone() {
       contentStyle={styles.page}
       footer={
         <>
-          {next === 'write' ? (
+          {next === 'sit' ? (
+            <Button kind="quiet" label={strings.done.next.sit} onPress={() => router.replace(routes.sitPlay(SIT_TIMER, SIT_FOR_FIVE))} />
+          ) : next === 'write' ? (
             <Button
               kind="quiet"
               label={strings.done.next.write}

@@ -1,6 +1,7 @@
 /**
  * What the record of the day says about lessons: done or not, when, how far into a series, and
- * the person's history (lessons and, from Phase 7, breathing). Pure functions, tested in progress.test.ts.
+ * the person's history (lessons and, from Phase 7, breathing; from Phase 8, sittings). Pure
+ * functions, tested in progress.test.ts.
  *
  * Lessons no longer in the content stay in the record (they keep lighting candles and counting in
  * the totals); every list made here simply skips them.
@@ -10,6 +11,7 @@ import type { BreathExercise, ContentFile, Lesson } from '../../shared/content-s
 import { dayLabel } from '@/content/labels';
 import { findLesson } from '@/content/selectors';
 import { addDays, type DayEntry } from '@/day/record';
+import { choiceOf, type SitChoice } from '@/meditate/words';
 import { strings } from '@/strings';
 
 /** The lessons done (entries of kind "move"). */
@@ -79,12 +81,14 @@ export function savedLessons(content: ContentFile, saved: readonly string[]): Le
 }
 
 /**
- * One line of History: a lesson, or a breathing exercise (Phase 7), and the minutes recorded for it.
- * The journal's pages are not listed here: they are read in the Journal.
+ * One line of History: a lesson, a breathing exercise (Phase 7) or a sitting (Phase 8: the quiet
+ * timer, or a guided sitting), and the minutes recorded for it. The journal's pages are not listed
+ * here: they are read in the Journal.
  */
 export type HistoryItem =
   | { key: string; kind: 'move'; lesson: Lesson; minutes: number }
-  | { key: string; kind: 'breathe'; exercise: BreathExercise; minutes: number };
+  | { key: string; kind: 'breathe'; exercise: BreathExercise; minutes: number }
+  | { key: string; kind: 'sit'; choice: SitChoice; minutes: number };
 export type HistoryDay = { day: string; label: string; items: HistoryItem[] };
 
 /** The line of History for one entry, or undefined when it is not listed or no longer in the content. */
@@ -97,11 +101,15 @@ function historyItem(entry: DayEntry, key: string, content: ContentFile): Histor
     const exercise = (content.breath ?? []).find((e) => e.slug === entry.ref);
     return exercise ? { key, kind: 'breathe', exercise, minutes: entry.minutes } : undefined;
   }
+  if (entry.kind === 'sit') {
+    const choice = choiceOf(entry.ref, content.meditations ?? []);
+    return choice ? { key, kind: 'sit', choice, minutes: entry.minutes } : undefined;
+  }
   return undefined;
 }
 
 /**
- * History: the lessons done and the breathing sessions, grouped by day, the newest day first and the
+ * History: the lessons done, the breathing sessions and the sittings, grouped by day, the newest day first and the
  * newest first within a day. Days are labelled "Today", "Yesterday", then "16 November".
  */
 export function historyDays(entries: readonly DayEntry[], content: ContentFile, today: string): HistoryDay[] {

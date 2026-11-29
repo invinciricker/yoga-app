@@ -588,7 +588,7 @@ export const strings = {
     sample: 'Sample progress',
     sampleSwitch: 'Show sample progress',
     sampleLine:
-      'Four days of candles, a series begun, a lesson saved, three minutes of breath yesterday, pages of the journals and two free pages. In memory only, never saved.',
+      'Four days of candles, a series begun, a lesson saved, three minutes of breath yesterday, ten minutes of sitting the day before, pages of the journals and two free pages. In memory only, never saved.',
     // The words of the sample pages, as a person might write them (preview app and web only).
     samplePages: {
       answers: {
@@ -647,6 +647,20 @@ export const strings = {
         out: 'The bottom of a breath out',
         paused: 'Paused',
         reduced: 'Reduce motion: the disc stays still, only the words change',
+      },
+    },
+    // Phase 8: Meditate.
+    meditate: {
+      cards: 'Meditate: Today’s card, not done and done, and the shelf',
+      player: 'Meditate: the player',
+      sittingTitle: 'Kindness',
+      sittingLine: 'Silently, say to yourself: may I be safe. May I be well. May I be at ease.',
+      frames: {
+        settle: 'Settling in, before the bell',
+        dimmed: 'The quiet timer, the room dimmed',
+        line: 'A line of a guided sitting',
+        paused: 'Paused, with the time left',
+        reduced: 'Reduce motion: the aura does not drift, and the room dims in one short fade',
       },
     },
     // Phase 6: dots and a choice filled in from today's practice.

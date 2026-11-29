@@ -6,6 +6,7 @@
  */
 import {
   clockMs,
+  lightAt,
   cuesBetween,
   LINE_SHOWS_MS,
   minutesLeft,
@@ -178,7 +179,7 @@ describe('the lines of a sitting', () => {
     expect(momentAt(plan, sat(25 * S))).toMatchObject({ line: { index: 1 } });
     // "Two." goes at 55 s: a long silence stays dark until "Three." at 90 s.
     expect(momentAt(plan, sat(25 * S) + LINE_SHOWS_MS - 1)).toMatchObject({ line: { index: 1 } });
-    expect(momentAt(plan, sat(25 * S) + LINE_SHOWS_MS)).toMatchObject({ line: undefined });
+    expect(momentAt(plan, sat(25 * S) + LINE_SHOWS_MS)).toMatchObject({ line: undefined, last: { index: 1, text: 'Two.' } });
     expect(nextChangeAt(plan, sat(26 * S))).toBe(sat(55 * S));
     expect(nextChangeAt(plan, sat(55 * S))).toBe(sat(90 * S));
   });
@@ -211,5 +212,15 @@ describe('the record of a sitting', () => {
     expect(worthRecording(plan.totalMs)).toBe(true);
     expect(minutesSat(plan, plan.totalMs)).toBe(10);
     expect(minutesSat(plan, plan.totalMs + 9 * S)).toBe(10);
+  });
+});
+
+describe('the room dimming, for a still picture', () => {
+  it('stays bright while the words fade, then falls evenly to half its light over 30 seconds', () => {
+    expect(lightAt(0)).toBe(1);
+    expect(lightAt(2 * S)).toBe(1);
+    expect(lightAt(17 * S)).toBeCloseTo(0.75, 5);
+    expect(lightAt(32 * S)).toBe(0.5);
+    expect(lightAt(10 * MIN)).toBe(0.5);
   });
 });

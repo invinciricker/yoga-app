@@ -7,6 +7,9 @@
  * Phase 7: Breathe's card on Today (not done and done), its shelf row, and the breathing player at
  * five moments, drawn still: the top of a breath in, a hold, the bottom of a breath out, paused, and
  * with reduce motion.
+ * Phase 8: Meditate's card on Today (not done and done), its shelf rows, and the sitting player at
+ * five moments, drawn still: settling in, the timer with the room dimmed, a line of a sitting,
+ * paused with the time left, and with reduce motion.
  */
 import { useRouter } from 'expo-router';
 import { ArrowRight, Bookmark, ChevronDown, ChevronLeft, Feather, House, MapPin, Moon, PenLine, Play, Wind } from 'lucide-react-native';
@@ -25,6 +28,7 @@ import { useDays } from '@/day/store';
 import type { DotQuestion, DotsRow } from '@/journal/dots';
 import type { Answer } from '@/journal/types';
 import { longDate } from '@/lib/billboard';
+import { DIM_LIGHT } from '@/meditate/session';
 import { setSampleProgress } from '@/practice/demo';
 import { strings } from '@/strings';
 import { areas, auraNames, layout, radius, space, type, type Area, type Palette, type Scheme } from '@/theme';
@@ -34,6 +38,7 @@ import {
   AreaCard,
   Arrive,
   BreathStage,
+  SitStage,
   Button,
   Card,
   Chip,
@@ -62,6 +67,7 @@ import {
   TabBar,
   Text,
   WeekCard,
+  type SitStageState,
   type StageState,
   type TabItem,
 } from '@/ui';
@@ -168,6 +174,38 @@ function PacerFrame({ label, scale: at, left: rest, state }: { label: string; sc
             state={state}
             sound={false}
             onToggleSound={() => {}}
+            onPause={() => {}}
+            onGoOn={() => {}}
+            onStop={() => {}}
+          />
+        </View>
+      </ThemeScope>
+    </View>
+  );
+}
+
+/**
+ * The sitting player at one moment, drawn still in a frame of the page: the room at `light` (1 full,
+ * 0.5 dimmed), the thin line at `left`.
+ */
+function SitFrame({ label, light: at, left: rest, state }: { label: string; light: number; left: number; state: SitStageState }) {
+  const light = useSharedValue(at);
+  const drift = useSharedValue(1);
+  const left = useSharedValue(rest);
+  return (
+    <View style={styles.block}>
+      <Text variant="meta" color="text.secondary">
+        {label}
+      </Text>
+      <ThemeScope scheme="dark">
+        <View style={styles.pacerFrame}>
+          <SitStage
+            light={light}
+            drift={drift}
+            left={left}
+            leftLabel={strings.common.timeLeft(4)}
+            settle={{ title: strings.meditate.timer.title, line: strings.meditate.settleLine.timer }}
+            state={state}
             onPause={() => {}}
             onGoOn={() => {}}
             onStop={() => {}}
@@ -373,6 +411,48 @@ function GalleryPage({ choice, onChoose }: { choice: Choice; onChoose: (c: Choic
           scale={size.pacer.reduced}
           left={0.4}
           state={{ kind: 'step', word: strings.breathe.word.in, way: strings.breathe.via.nose, count: 2, stepKey: 'reduced' }}
+        />
+      </Block>
+
+      <Block label={g.meditate.cards}>
+        <AreaCard
+          area="sit"
+          icon={Moon}
+          overline={strings.meditate.cardOverline(5)}
+          title={strings.meditate.timer.title}
+          line={strings.meditate.timer.summary}
+          onPress={noop}
+        />
+        <AreaCard
+          area="sit"
+          icon={Moon}
+          overline={strings.meditate.cardOverline(5)}
+          title={strings.meditate.timer.title}
+          line={strings.meditate.doneToday}
+          done
+          onPress={noop}
+        />
+        <ListCard>
+          <ShelfRow aura="iris" title={strings.meditate.timer.title} line={strings.meditate.timer.shelfLine} onPress={noop} />
+          <ShelfRow aura="iris" title={g.meditate.sittingTitle} line={strings.meditate.facts(8, 'sit')} item={{ draft: true }} onPress={noop} />
+        </ListCard>
+      </Block>
+
+      <Block label={g.meditate.player}>
+        <SitFrame label={g.meditate.frames.settle} light={1} left={1} state={{ kind: 'settle' }} />
+        <SitFrame label={g.meditate.frames.dimmed} light={DIM_LIGHT} left={0.6} state={{ kind: 'sit' }} />
+        <SitFrame
+          label={g.meditate.frames.line}
+          light={DIM_LIGHT}
+          left={0.8}
+          state={{ kind: 'sit', line: { key: 'line', text: g.meditate.sittingLine }, showing: true }}
+        />
+        <SitFrame label={g.meditate.frames.paused} light={1} left={0.8} state={{ kind: 'paused', timeLeft: strings.common.timeLeft(4) }} />
+        <SitFrame
+          label={g.meditate.frames.reduced}
+          light={DIM_LIGHT}
+          left={0.5}
+          state={{ kind: 'sit', line: { key: 'reduced', text: g.meditate.sittingLine }, showing: true }}
         />
       </Block>
 

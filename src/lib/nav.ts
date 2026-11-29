@@ -64,6 +64,24 @@ export const routes = {
     params: { slug, minutes: String(minutes), at },
   }),
   exportJournal: '/me/export' as Href,
+  /**
+   * Meditate (Phase 8). `ref` is "timer" for the quiet timer, or a sitting's slug. Never under
+   * /meditate/: the tab is meditate.html in the web export (Phase 4's lesson).
+   *   /sit/<ref>                             the timer's page, or a sitting's
+   *   /sit-why/<ref>                         "Why this works"
+   *   /sit-play/<ref>?minutes=5              the player, always dark (minutes for the timer only)
+   *   /sit-done/<ref>?minutes=5&at=<the session>   its closing screen
+   */
+  sit: (ref: string): Href => ({ pathname: '/sit/[slug]', params: { slug: ref } }),
+  sitWhy: (ref: string): Href => ({ pathname: '/sit-why/[slug]', params: { slug: ref } }),
+  sitPlay: (ref: string, minutes?: number): Href => ({
+    pathname: '/sit-play/[slug]',
+    params: minutes === undefined ? { slug: ref } : { slug: ref, minutes: String(minutes) },
+  }),
+  sitDone: (ref: string, minutes: number, at: string): Href => ({
+    pathname: '/sit-done/[slug]',
+    params: { slug: ref, minutes: String(minutes), at },
+  }),
 };
 
 /**
