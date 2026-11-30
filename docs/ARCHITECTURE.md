@@ -15,7 +15,7 @@ GitHub Pages ──► content/v1/content.json + media/*.webp     ◄── the 
 app code ──► GitHub Action ──► EAS (Expo's build service) ──► preview .apk on the owner's phone
                                                          └──► production .aab ──► Google Play
 
-the app ──► Supabase (from Phase 4): anonymous sign-in, reactions, notification tokens
+the app ──► Supabase (from Phase 9): anonymous sign-in, reactions, notification tokens
 YouTube ◄── the app plays Maria's videos from there (until Phase 7)
 ```
 
@@ -54,7 +54,7 @@ app/                      screens (Expo Router). The file name is the address.
   series/[slug].tsx       a series            (Phase 1)
   journal/[slug].tsx      a tip or a note     (Phase 1)
   me/…                    My practice, settings, about (Phases 2 and 3)
-  teacher/…               Maria's sign-in and totals (Phase 4)
+  teacher/…               Maria's sign-in and totals (Phase 9)
   gallery.tsx             every part of src/ui on one page, for checking the look
 src/
   theme/tokens.ts         PROTECTED. Colours, type, spacing, motion.
@@ -64,13 +64,13 @@ src/
   config.ts               public settings: content address, Supabase address and publishable key
   content/                download, validate, save, and read content.json   (Phase 1)
   practice/               progress, streaks, saved lessons: pure logic + storage (Phase 3)
-  backend/                the ONLY folder that talks to Supabase            (Phase 4)
-  notifications/          permission, token, reminders                      (Phase 5)
+  backend/                the ONLY folder that talks to Supabase            (Phase 9)
+  notifications/          permission, token, reminders                      (Phase 10)
 shared/content-schema.ts  PROTECTED. The content contract, used by tools and by the app.
 content/                  the lessons, journal, studio page (docs/CONTENT.md)
 tools/content/            the content build and check (Node + TypeScript)   (Phase 1)
-tools/notify/             sends notifications after a content publish       (Phase 5)
-site/                     the small public website: landing, privacy, delete-my-data
+tools/notify/             sends notifications after a content publish       (Phase 10)
+site/                     the small public website: landing, privacy (Phase 11 decides on a delete-my-data page)
 supabase/                 the migration and its test
 docs/                     PROTECTED, except TECH.md and screens/
 ```
@@ -90,16 +90,17 @@ Formats: `docs/CONTENT.md`. The contract: `shared/content-schema.ts`.
 3. **Download** (`src/content/`, Phase 1). At launch and on pull-to-refresh: show the saved copy at once, fetch the new file with a 6-second limit, validate it with `contentFile.safeParse`, and only then replace the saved copy. A file that fails validation is ignored and the saved copy stays. The very first launch without network falls back to a snapshot bundled in the app at build time (`assets/content-fallback.json`).
 4. **Which file**: builds of the `preview` profile read `preview.json`; `production` builds read `content.json`. So a draft can be checked on the owner's phone before the world sees it.
 
-## The backend (from Phase 4)
+## The backend (from Phase 9)
 
-`supabase/migrations/20261116000000_init.sql` is the whole database; read its comments. `supabase/tests/rules.test.mjs` proves the rules on a real Postgres engine without a Supabase project (31 checks, all passing on 16 Nov 2026). Keep it in `npm run check`.
+`supabase/migrations/20261116000000_init.sql` is the whole database; read its comments. `supabase/tests/rules.test.mjs` proves the rules on a real Postgres engine without a Supabase project, twice: with the default rights of projects made before May 2026 and with those of projects made since (new tables given to nobody). Keep it in `npm run check`.
 
-- **Identity**: `supabase.auth.signInAnonymously()`, called lazily. The session is kept by supabase-js in AsyncStorage. Anonymous users have the `authenticated` role; the `anon` role (key alone) can do nothing.
-- **Reactions**: upsert into `reactions` on `(user_id, lesson_slug)`. Saved on the phone first, sent when online, retried quietly (an outbox). The screen never waits for the network.
-- **Maria**: an email and password account that the owner creates in the Supabase dashboard, plus one row in `teachers`. She signs in from Settings. Signing in replaces the anonymous session on her phone, which is fine. Her totals come from `rpc('reaction_stats')`, which refuses anyone else.
-- **Config**: `src/config.ts` exports the Supabase address and publishable key. Both empty means every backend feature is hidden and the app behaves as in Phase 3. This is also how tests and the web preview run.
-- **Sleeping**: a free Supabase project pauses after 7 days without requests. The `keepalive` workflow (Phase 4) makes one cheap request twice a week.
-- Supabase now names its keys "publishable" (was `anon`) and "secret" (was `service_role`). Use whichever names the dashboard shows; the meaning is the same.
+- **Identity**: two sessions on a phone, kept apart, each in AsyncStorage under its own key. The *student* session is anonymous (`supabase.auth.signInAnonymously()`), made the first time there is an answer to send, never at launch: someone who only reads never becomes a row. The *teacher* session is Maria's email and password. Anonymous users have the `authenticated` role; the `anon` role (the key alone) can do nothing but `ping`.
+- **Answers**: upserted into `reactions` on `(user_id, lesson_slug)`. Saved on the phone first, sent when online, retried quietly (an outbox). The screen never waits for the network. Only answers given from Phase 9 on are sent, and never from the web preview.
+- **Maria**: an email and password account that the owner creates in the Supabase dashboard, plus one row in `teachers`. She signs in at the bottom of You, on her phone or in the web preview. Her totals come from `rpc('reaction_stats')`, which refuses anyone else.
+- **Delete my data**: `rpc('delete_my_data')` with the student session, then the student signs out. Owed and finished later when the phone is offline.
+- **Config**: `src/config.ts` holds the Supabase address and publishable key, both public. Both empty means every backend feature is hidden and the app behaves as in Phase 8. The tests run on a fake backend.
+- **Sleeping**: a free Supabase project pauses after about a week with too little activity. The "Keep Supabase awake" workflow calls `ping` twice a week. GitHub switches scheduled workflows off after 60 days without any change to the repository (it sends an email first): Actions → the workflow → Enable workflow.
+- **Keys**: Supabase names its keys "publishable" (`sb_publishable_…`, public) and "secret" (`sb_secret_…`, acts as the `service_role`; only ever in a GitHub secret, from Phase 10). The old `anon` and `service_role` keys stop working at the end of 2026: never use them.
 
 ## Builds and updates
 
