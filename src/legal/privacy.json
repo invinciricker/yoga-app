@@ -56,7 +56,7 @@
       "type": "paragraph",
       "spans": [
         {
-          "text": "The one thing that can leave your phone is your answer to \"How did that feel?\", if you give one. The next part explains it."
+          "text": "Two things can leave your phone, and only if you choose: your answer to \"How did that feel?\", and, if you switch on news from {teacher}, your phone's notification address. The next parts explain them."
         }
       ]
     },
@@ -77,7 +77,7 @@
       "type": "paragraph",
       "spans": [
         {
-          "text": "After a lesson, you can tell {teacher} in one tap how it felt. Answering is up to you. When you answer, the app sends its small database which lesson it was, your answer (too gentle, just right or too much) and the feeling you chose, if you chose one; the database notes when it arrived. In place of your name it sends a random number, made by the app the first time you answer and kept on your phone. That number is not linked to your name, your email address, your phone number or any account. If you answer the same lesson again, the new answer replaces the old one."
+          "text": "After a lesson, you can tell {teacher} in one tap how it felt. Answering is up to you. When you answer, the app sends its small database which lesson it was, your answer (too gentle, just right or too much) and the feeling you chose, if you chose one; the database notes when it arrived. In place of your name it sends a random number, made by the app the first time you answer (or switch on news from {teacher}) and kept on your phone. That number is not linked to your name, your email address, your phone number or any account. If you answer the same lesson again, the new answer replaces the old one."
         }
       ]
     },
@@ -113,6 +113,79 @@
         },
         {
           "text": " also deletes every answer this phone sent. Without a connection, the app finishes the job the next time it is online. If you uninstall the app without deleting first, your answers stay in the totals with nothing to tie them to you: the random number was only on your phone, so we cannot find them to delete them. Answers are kept until you delete them, or until the app closes down."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Notifications"
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "Notifications are off until you switch them on, and you can switch them off again in "
+        },
+        {
+          "text": "You → Notifications",
+          "bold": true
+        },
+        {
+          "text": " or in your phone's settings."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "The daily nudge",
+          "bold": true
+        },
+        {
+          "text": " is set on your phone, for the time you choose, and skipped on days you have already practised. Nothing about it is sent anywhere."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "News from {teacher}.",
+          "bold": true
+        },
+        {
+          "text": " If you switch this on, the app asks Google's Firebase Cloud Messaging and Expo's push service, which together carry notifications to Android phones, for a notification address: a long code that lets a notification find this app on this phone. Until you switch it on, the app does not ask for one. The app sends the address to its small database, the one described above, with the same random number as your answers, and nothing else. It is used for one thing: to tell you, at most once a day, when {teacher} shares a new lesson or note. A small program that we run on GitHub sends each notification through Expo's push service and Firebase Cloud Messaging to your phone. Expo keeps the address to deliver notifications, under "
+        },
+        {
+          "text": "Expo's privacy policy",
+          "href": "https://expo.dev/privacy"
+        },
+        {
+          "text": "; Firebase Cloud Messaging is a Google service, under "
+        },
+        {
+          "text": "Google's privacy policy",
+          "href": "https://policies.google.com/privacy"
+        },
+        {
+          "text": ". The publisher can see the addresses in the database, and uses them only for these notifications."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "When you switch it off, nothing more from {teacher} shows on this phone, the app tells the database at once (or as soon as it is back online), and the address is deleted from the database within a day. "
+        },
+        {
+          "text": "You → Delete my data",
+          "bold": true
+        },
+        {
+          "text": " deletes it together with your answers; if news from {teacher} is still switched on, the app then sends it again, under a new random number. The address is also deleted when Google tells us that it no longer works, for example some time after you uninstall the app."
         }
       ]
     },
