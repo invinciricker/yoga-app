@@ -69,7 +69,7 @@ When `sendsAnswers`, the quiet line under the answers becomes **"{teacher} sees 
 
 ## 7. Keeping the free database awake
 
-Supabase pauses a free project after about a week with too little activity. Add `.github/workflows/keepalive.yml`, named **"Keep Supabase awake"**: on Mondays and Thursdays at a quiet minute, and by hand (`workflow_dispatch`). It reads the address and the publishable key from `src/config.ts` (no secret is needed). Both empty: a notice "Supabase is not set up yet", and green. Otherwise one `POST` to `<address>/rest/v1/rpc/ping` with the key in the `apikey` header, `Content-Type: application/json` and the body `{}`, giving up after 30 seconds. Green only if the answer is `true`; otherwise red, with: "Supabase did not answer. Open supabase.com/dashboard: if the project says Paused, press Resume, then run this workflow again."
+Supabase pauses a free project after about a week with too little activity. Add `.github/workflows/keepalive.yml`, named **"Keep Supabase awake"**: on Mondays and Thursdays at a quiet minute, and by hand (`workflow_dispatch`). It reads the address and the publishable key from `src/config.ts` (no secret is needed). Both empty: a notice "Supabase is not set up yet", and green. Otherwise one `POST` to `<address>/rest/v1/rpc/ping` with the key in the `apikey` header only (Supabase's new keys are not tokens: never put them in an `Authorization` header), `Content-Type: application/json` and the body `{}`, giving up after 30 seconds. Green only if the answer is `true`; otherwise red, with: "Supabase did not answer. Open supabase.com/dashboard: if the project says Paused, press Resume, then run this workflow again."
 
 ## 8. The documents
 
