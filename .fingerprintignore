@@ -1,0 +1,5 @@
+# Files the build's fingerprint must not depend on (read by @expo/fingerprint, Phase 10).
+# Firebase's file exists on Expo's build machine only (tools/build/firebase-file.mjs) and never on
+# GitHub, where the updates are published: counting it would give the build and its updates two
+# different fingerprints, and no update would ever reach the phone.
+google-services.json

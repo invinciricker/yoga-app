@@ -10,6 +10,9 @@
  * Phase 8: Meditate's card on Today (not done and done), its shelf rows, and the sitting player at
  * five moments, drawn still: settling in, the timer with the room dimmed, a line of a sitting,
  * paused with the time left, and with reduce motion.
+ * Phase 10: "Nudge me in a minute" (one nudge, today's words, 60 seconds ahead, whatever the
+ * candles, so the owner can test it on the phone), and Today's card and You's Notifications in
+ * their states, drawn from props.
  */
 import { useRouter } from 'expo-router';
 import { ArrowRight, Bookmark, ChevronDown, ChevronLeft, Feather, House, MapPin, Moon, PenLine, Play, Wind } from 'lucide-react-native';
@@ -31,6 +34,7 @@ import type { DotQuestion, DotsRow } from '@/journal/dots';
 import type { Answer } from '@/journal/types';
 import { longDate } from '@/lib/billboard';
 import { DIM_LIGHT } from '@/meditate/session';
+import { DEFAULT_TIME, notificationsAvailable, timeText, tryNudge } from '@/notifications';
 import { setSampleProgress } from '@/practice/demo';
 import { strings } from '@/strings';
 import { areas, auraNames, layout, radius, space, type, type Area, type Palette, type Scheme } from '@/theme';
@@ -53,6 +57,8 @@ import {
   LessonRow,
   ListCard,
   NoteCard,
+  NotifySettings,
+  NudgeCard,
   OfflineNote,
   Overline,
   PlayButton,
@@ -253,6 +259,18 @@ function GalleryPage({ choice, onChoose }: { choice: Choice; onChoose: (c: Choic
   const noop = () => {};
   const sample = useDays((s) => s.sample);
   const [email, setEmail] = useState('');
+  // Phase 10: what "Nudge me in a minute" answered.
+  const [tried, setTried] = useState<string | undefined>();
+  const tryIt = () => {
+    if (!notificationsAvailable()) {
+      setTried(g.notify.tryWeb);
+      return;
+    }
+    void tryNudge().then((at) => setTried(at === 'blocked' ? g.notify.tryFailed : g.notify.tried(timeText({ hour: at.getHours(), minute: at.getMinutes() }))));
+  };
+  const teacherName = content.site.teacherFirstName;
+  const nineteen = timeText(DEFAULT_TIME);
+  const cardSentence = `${strings.notify.cardText(nineteen)} ${strings.notify.cardNews(teacherName)}`;
   const teacherView = totalsView(
     inventedTotals(
       content.lessons.map((l) => l.slug),
@@ -623,6 +641,74 @@ function GalleryPage({ choice, onChoose }: { choice: Choice; onChoose: (c: Choic
 
       <Block label={g.search}>
         <SearchField value={query} onChangeText={setQuery} placeholder={strings.practice.search} clearLabel={strings.practice.clearSearch} />
+      </Block>
+
+      {/* Phase 10: notifications. */}
+      <Block label={g.notify.label}>
+        <Button kind="ghost" label={g.notify.tryNudge} onPress={tryIt} />
+        <Text variant="meta" color="text.secondary" accessibilityLiveRegion="polite">
+          {tried ?? g.notify.tryLine}
+        </Text>
+        <Text variant="meta" color="text.secondary">
+          {g.notify.cardAsk}
+        </Text>
+        <NudgeCard state="ask" sentence={cardSentence} onYes={noop} onNotNow={noop} onOpenSettings={noop} />
+        <Text variant="meta" color="text.secondary">
+          {g.notify.cardDone}
+        </Text>
+        <NudgeCard state="done" sentence={cardSentence} onYes={noop} onNotNow={noop} onOpenSettings={noop} />
+        <Text variant="meta" color="text.secondary">
+          {g.notify.cardBlocked}
+        </Text>
+        <NudgeCard state="blocked" sentence={cardSentence} onYes={noop} onNotNow={noop} onOpenSettings={noop} />
+        <Text variant="meta" color="text.secondary">
+          {g.notify.sectionOff}
+        </Text>
+        <NotifySettings
+          nudge={false}
+          time={nineteen}
+          onNudge={noop}
+          onTime={noop}
+          news={{ on: false, teacher: teacherName, notInBuild: false, onChange: noop }}
+          blocked={false}
+          onOpenSettings={noop}
+        />
+        <Text variant="meta" color="text.secondary">
+          {g.notify.sectionOn}
+        </Text>
+        <NotifySettings
+          nudge
+          time={nineteen}
+          onNudge={noop}
+          onTime={noop}
+          news={{ on: true, teacher: teacherName, notInBuild: false, onChange: noop }}
+          blocked={false}
+          onOpenSettings={noop}
+        />
+        <Text variant="meta" color="text.secondary">
+          {g.notify.sectionBlocked}
+        </Text>
+        <NotifySettings
+          nudge={false}
+          time={nineteen}
+          onNudge={noop}
+          onTime={noop}
+          news={{ on: false, teacher: teacherName, notInBuild: false, onChange: noop }}
+          blocked
+          onOpenSettings={noop}
+        />
+        <Text variant="meta" color="text.secondary">
+          {g.notify.sectionNoFirebase}
+        </Text>
+        <NotifySettings
+          nudge
+          time={nineteen}
+          onNudge={noop}
+          onTime={noop}
+          news={{ on: false, teacher: teacherName, notInBuild: true, onChange: noop }}
+          blocked={false}
+          onOpenSettings={noop}
+        />
       </Block>
 
       {/* Phase 9: "How lessons felt", drawn from the fake backend's invented answers. */}

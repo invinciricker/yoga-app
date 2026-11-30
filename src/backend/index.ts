@@ -7,6 +7,7 @@
  *   identity.ts   ensureStudent(): the anonymous identity, made at the first answer to send
  *   answers.ts    sendPending(): the outbox of answers
  *   deletion.ts   "Delete my data" online, now or owed
+ *   tokens.ts     registerPushToken(): this phone's notification address (Phase 10)
  *   teacher.ts    Maria's sign-in and her totals (ywm:teacher:v1)
  *   totals.ts     the totals, read and shaped for the page (pure)
  *   Life.tsx      launch and foreground; ?backend=fake
@@ -14,6 +15,7 @@
  */
 export { sendNow, sendPending, sendSoon } from './answers';
 export { deleteOnline } from './deletion';
+export { registerPushToken } from './tokens';
 export { inventedTotals } from './fake';
 export { BackendLife } from './Life';
 export { enabled, sendsAnswers, useBackend, useOnline } from './state';

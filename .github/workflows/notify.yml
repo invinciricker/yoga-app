@@ -1,0 +1,81 @@
+# NOTIFY (news from Maria, Phase 10)
+# When it runs: after every successful "Pages" run on main (so a new lesson or note is announced
+#   once it is online), every hour at 41 minutes past, and by hand:
+#   Actions → Notify → Run workflow → choose a mode → Run workflow.
+#     dry-run  (the default by hand) says what it would send and to how many phones. Changes nothing.
+#     send     what the automatic runs do.
+#     test     sends "New from Maria · This is a test." only to the phones that switched
+#              "New from Maria" on in the last 30 minutes, records nothing, and says what Expo answered.
+# What it does (tools/notify/run.ts): deletes the addresses of phones that switched news off; finds
+#   the lessons and notes marked "notify: true" published today or the two days before; skips those
+#   already announced; sends ONE message to every phone that switched news on, only between 08:00 and
+#   21:00 Nairobi time (the repository variable NOTIFY_TIMEZONE may change that) and never more than
+#   once a day; records what it announced; 15 minutes later deletes the addresses that no longer work.
+# Secrets: SUPABASE_SECRET_KEY (docs/OWNER-SETUP.md, Before Phase 10, step 6), and EXPO_TOKEN (already
+#   there since Phase 0; used once Expo's enhanced push security is on). Without the Supabase secret it
+#   stops quietly with a notice (no red cross).
+# A red cross means: Supabase did not answer (if the project says Paused on supabase.com/dashboard,
+#   press Resume), Expo's push service did not answer, or Expo cannot reach Firebase (check the FCM V1
+#   key on expo.dev). Open the run: its last lines say which, in plain words. Nothing is ever sent twice.
+# GitHub switches scheduled workflows off after 60 days without any change to the repository (it
+#   sends an email first): Actions → Notify → Enable workflow.
+name: Notify
+
+on:
+  workflow_run:
+    workflows: [Pages]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to do
+        type: choice
+        options: [dry-run, send, test]
+        default: dry-run
+
+permissions:
+  contents: read
+
+# One run at a time: a second one waits for the first (never two sends at once).
+concurrency:
+  group: notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    # After "Pages", only when it succeeded.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    # The receipts are read 15 minutes after sending.
+    timeout-minutes: 30
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      NOTIFY_TIMEZONE: ${{ vars.NOTIFY_TIMEZONE }}
+      MODE: ${{ inputs.mode || 'send' }}
+    steps:
+      - name: Is the Supabase secret there?
+        id: secret
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::notice::Skipped: the SUPABASE_SECRET_KEY secret is not set yet (docs/OWNER-SETUP.md, Before Phase 10). Nothing was sent."
+            echo "Nothing was sent: the SUPABASE_SECRET_KEY secret is not set yet (docs/OWNER-SETUP.md, Before Phase 10)." >> "$GITHUB_STEP_SUMMARY"
+            echo "present=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.secret.outputs.present == 'yes'
+        uses: actions/checkout@v7
+      - if: steps.secret.outputs.present == 'yes'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.secret.outputs.present == 'yes'
+        run: npm ci
+      - name: Announce what is new (mode ${{ inputs.mode || 'send' }})
+        if: steps.secret.outputs.present == 'yes'
+        run: npx tsx tools/notify/run.ts

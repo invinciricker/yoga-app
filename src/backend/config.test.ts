@@ -3,6 +3,8 @@
  *   - src/config.ts holds only the two PUBLIC values of Supabase, never a secret key or an
  *     old-style "eyJ…" token (both would give anyone full power over the database);
  *   - only src/backend/ talks to Supabase, so no other file can send anything by accident.
+ *     One exception, outside the app: tools/notify/, the "Notify" GitHub Action of Phase 10, which
+ *     runs on GitHub with the secret key and never ships inside the app.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -10,6 +12,7 @@ import { join, relative, sep } from 'node:path';
 const root = join(__dirname, '..', '..');
 const configFile = join(root, 'src', 'config.ts');
 const backendDir = join(root, 'src', 'backend');
+const notifyAction = join(root, 'tools', 'notify');
 
 /** What must never be in the app's settings: a secret key, or a JSON Web Token (the old keys). */
 function secretsIn(text: string): string[] {
@@ -51,7 +54,7 @@ describe('src/config.ts holds only public values', () => {
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return path === backendDir || entry.name === '__fixtures__' ? [] : sourceFiles(path);
+    if (entry.isDirectory()) return path === backendDir || path === notifyAction || entry.name === '__fixtures__' ? [] : sourceFiles(path);
     return /\.(ts|tsx|js|mjs|cjs)$/.test(entry.name) ? [path] : [];
   });
 }

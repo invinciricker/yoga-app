@@ -1,5 +1,7 @@
 /**
- * "Delete my data", online (docs/phases/phase-9.md, section 5).
+ * "Delete my data", online (docs/phases/phase-9.md, section 5). From Phase 10, delete_my_data also
+ * deletes this identity's notification addresses; src/notifications/ then registers the address
+ * again, under a new identity, if news is still switched on.
  *
  * The phone is cleared at once by the page itself, as before. Then, in the background, if this
  * install ever made a student session: rpc('delete_my_data') with it, then the student signs out
@@ -14,6 +16,7 @@
 import { sendSettled } from './answers';
 import { driver } from './driver';
 import { sendsAnswers, useBackend } from './state';
+import { registrationSettled } from './tokens';
 
 /** After the phone was cleared: delete online what this install sent, now or later. */
 export async function deleteOnline(): Promise<void> {
@@ -32,8 +35,10 @@ export function finishOwedDeletion(): Promise<void> {
   finishing ??= (async () => {
     useBackend.setState({ deleting: true });
     try {
-      // A send already on its way (even the very first sign-in) lands before the deletion.
+      // A send already on its way (even the very first sign-in) lands before the deletion, and so
+      // does a notification address on its way (Phase 10).
       await sendSettled();
+      await registrationSettled();
       if (!(await driver().student.stored())) {
         // Never sent anything, or the server no longer knew this identity: nothing to reach.
         await useBackend.getState().setOwed(false);

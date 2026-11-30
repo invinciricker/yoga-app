@@ -9,13 +9,17 @@
  *                  src/breathe/words.ts, Phase 7), a sitting or the quiet timer (sitNow in
  *                  src/meditate/words.ts, Phase 8), the day's page of the Journal (journalToday in
  *                  src/journal/guided.ts, Phase 5), what is new, and one of Maria's sayings.
+ *                  Phase 10: once, after the first candle, a quiet card at the very end, "A quiet
+ *                  nudge?" (NudgeCard), until it is answered; never on the web. Its answer shows
+ *                  ("Done. You can change it in You.") until Today is next opened.
+ * A tapped daily nudge opens Home at Today, without the billboard (src/notifications/open.ts).
  *
  * The scroll rests at two places only, the top and the start of Today; below that it moves freely.
  */
-import { useNavigation, useRouter } from 'expo-router';
+import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import type { BottomTabNavigationProp } from 'expo-router/tabs';
 import { ArrowRight, Bookmark, CalendarDays, ChevronDown, Feather, Moon, Play, User, Wind } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   interpolate,
@@ -51,6 +55,7 @@ import { routes } from '@/lib/nav';
 import { usePrefs } from '@/lib/prefs';
 import { SIT_FOR_FIVE } from '@/meditate/session';
 import { refOf, satOn, sitNow, summaryOf, titleOf, type SitChoice } from '@/meditate/words';
+import { answerCard, openPhoneSettings, timeText, useNotify, useNotifyOffered } from '@/notifications';
 import { usePractice } from '@/practice/store';
 import { strings } from '@/strings';
 import { layout, space } from '@/theme';
@@ -68,6 +73,7 @@ import {
   EmptyState,
   IconButton,
   LessonCard,
+  NudgeCard,
   OfflineNote,
   Overline,
   PressableScale,
@@ -133,6 +139,15 @@ export default function HomeScreen() {
     });
   }, [navigation, scrollRef, reduce]);
 
+  // A tapped daily nudge (Phase 10): straight to Today, without the billboard and without movement.
+  const toTodayAsked = useNotify((s) => s.toToday);
+  const toTodaySeen = useRef(0);
+  useEffect(() => {
+    if (toTodayAsked === toTodaySeen.current) return;
+    toTodaySeen.current = toTodayAsked;
+    scrollRef.current?.scrollTo({ y: billboardHeight, animated: false });
+  }, [toTodayAsked, scrollRef, billboardHeight]);
+
   // ---- The status bar: light icons while the billboard is under it.
   const [overBillboard, setOverBillboard] = useState(!startOnToday);
   useDarkTop(overBillboard);
@@ -191,6 +206,27 @@ export default function HomeScreen() {
   const newest = newestLessons(content, 5, hero?.slug);
   const saying = latestQuote(content);
   const open = (slug: string) => router.push(routes.lesson(slug));
+  // The quiet nudge card (Phase 10): after the first candle, until answered. Its answer stays on
+  // screen until Today is next opened (leaving Home forgets it).
+  const offered = useNotifyOffered();
+  const answered = useNotify((s) => s.answered);
+  const nudgeTime = useNotify((s) => s.time);
+  const [cardAfter, setCardAfter] = useState<'asking' | 'done' | 'blocked' | undefined>();
+  useFocusEffect(useCallback(() => () => setCardAfter(undefined), []));
+  const showCard = offered.available && (cardAfter !== undefined || (!answered && entries.length > 0));
+  const cardSentence = [strings.notify.cardText(timeText(nudgeTime)), offered.news ? strings.notify.cardNews(teacher) : '']
+    .filter(Boolean)
+    .join(' ');
+  const sayYes = () => {
+    tick();
+    setCardAfter('asking');
+    void answerCard(true).then((answer) => setCardAfter(answer === 'later' ? undefined : answer));
+  };
+  const notNow = () => {
+    tick();
+    void answerCard(false);
+  };
+
   // Below the billboard, the overline of Today starts 32 down, and never under the status bar.
   const todayTop = Math.max(space.xxl, insets.top + space.md);
 
@@ -368,6 +404,19 @@ export default function HomeScreen() {
                     style={styles.sayingLink}
                   />
                 </Card>
+              </Arrive>
+            ) : null}
+
+            {showCard ? (
+              <Arrive index={6}>
+                <NudgeCard
+                  state={cardAfter === 'done' || cardAfter === 'blocked' ? cardAfter : 'ask'}
+                  sentence={cardSentence}
+                  busy={cardAfter === 'asking'}
+                  onYes={sayYes}
+                  onNotNow={notNow}
+                  onOpenSettings={() => void openPhoneSettings()}
+                />
               </Arrive>
             ) : null}
           </View>

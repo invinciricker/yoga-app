@@ -41,6 +41,11 @@ export const storageKeys = {
   backend: 'ywm:backend:v1',
   /** Phase 9: whether this phone is signed in as a teacher, and the last totals seen and when. */
   teacher: 'ywm:teacher:v1',
+  /**
+   * Phase 10 (src/notifications/): { answered, nudge, time, news, token, owed, forget }. Kept by
+   * "Delete my data" (settings stay), which only marks a registration owed when news is on.
+   */
+  notify: 'ywm:notify:v1',
 } as const;
 
 /** Reads and parses a saved value. Returns undefined when there is none or it cannot be read. */

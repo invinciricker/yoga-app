@@ -9,6 +9,10 @@
  * deleted from the teacher's totals, and after the phone is cleared, the database is asked to
  * delete them in the background (src/backend/deletion.ts): at once when online, otherwise owed and
  * finished later. The teacher sign-in, if any, stays.
+ *
+ * Phase 10: the notification settings stay. The database deletes this phone's notification address
+ * with the answers; if news from the teacher is on, the address is registered again afterwards,
+ * under a new random identity. The nudges are planned again, since the candles are gone.
  */
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
@@ -20,6 +24,7 @@ import { useDays } from '@/day/store';
 import { useJournal } from '@/journal/store';
 import { tick } from '@/lib/haptics';
 import { routes, useBack } from '@/lib/nav';
+import { owedAfterDeletion, replanNudges, syncNews } from '@/notifications';
 import { usePractice } from '@/practice/store';
 import { strings } from '@/strings';
 import { space } from '@/theme';
@@ -37,8 +42,12 @@ export default function DeleteDataScreen() {
     void useDays.getState().clear();
     void usePractice.getState().clear();
     void useJournal.getState().clear();
-    // Then, in the background, the answers this phone sent (now, or owed until it is online).
-    void deleteOnline();
+    // News from the teacher (Phase 10): its address goes with the answers, so it is owed again.
+    owedAfterDeletion();
+    // Then, in the background, the answers this phone sent (now, or owed until it is online), and
+    // the address again once that is done. Today's nudge comes back: the candles are gone.
+    void deleteOnline().then(() => syncNews());
+    void replanNudges();
     if (router.canDismiss()) router.dismissAll();
     router.navigate(routes.home);
   };

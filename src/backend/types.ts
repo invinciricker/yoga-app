@@ -20,6 +20,9 @@ export type Outcome = 'ok' | 'offline' | 'refused';
 /** One answer, as the table "reactions" takes it. The database fills user_id from the session. */
 export type ReactionRow = { lesson_slug: string; difficulty: Difficulty; feeling: Feeling | null };
 
+/** One phone's notification address, as rpc('register_push_token') takes it (Phase 10). */
+export type PushTokenRow = { p_token: string; p_platform: 'android' | 'ios'; p_enabled: boolean };
+
 /** What a teacher's sign-in came to, before asking whether the account is a teacher. */
 export type SignInOutcome = 'ok' | 'wrong' | 'offline';
 
@@ -35,8 +38,10 @@ export type Driver = {
     session: () => Promise<'yes' | 'no' | 'offline'>;
     signInAnonymously: () => Promise<Outcome>;
     upsertReaction: (row: ReactionRow) => Promise<Outcome>;
-    /** rpc('delete_my_data'): every answer this identity sent. */
+    /** rpc('delete_my_data'): every answer this identity sent, and its notification addresses. */
     deleteMyData: () => Promise<Outcome>;
+    /** rpc('register_push_token'): this phone's notification address, news on or off (Phase 10). */
+    registerPushToken: (row: PushTokenRow) => Promise<Outcome>;
     /** Forgets the session on this phone (never needs the network). */
     signOut: () => Promise<void>;
   };

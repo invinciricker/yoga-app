@@ -25,6 +25,8 @@ export { LessonRow } from './LessonRow';
 export { ListCard } from './ListCard';
 export { LoadingPage, NotHere } from './NotHere';
 export { NoteCard } from './NoteCard';
+export { NotifySettings } from './NotifySettings';
+export { NudgeCard } from './NudgeCard';
 export { OfflineNote } from './OfflineNote';
 export { Overline } from './Overline';
 export { PlayButton } from './PlayButton';
