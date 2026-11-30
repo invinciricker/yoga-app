@@ -51,7 +51,7 @@ Some phases need values only you have. Add them under the first line when the br
   Work on a branch, run the checks, look at your own screens before asking me to,
   and open one pull request. I am a beginner: tell me exactly what to click.
   ```
-- Final app name and package name (before Phase 10, or before the first upload to Google in Phase 11, whichever comes first).
+- Nothing for Phase 10: the package name stays `com.yogawithmaria.app` (decided 30 Nov 2026).
 
 **Adding content** (any time after Phase 1):
 
@@ -99,15 +99,16 @@ After version 1: `docs/phases/later.md`.
 - **20 Nov 2026** · Phase 7 briefed: Breathe, with a new build (sound). See "Decisions (20 Nov 2026)" in `docs/V2.md`.
 - **29 Nov 2026** · Phase 8 briefed: Meditate, over the air on the 0.2.0 build (a timer, and guided sittings in silence until Maria records). See "Decisions (29 Nov 2026)" in `docs/V2.md`.
 - **30 Nov 2026** · Phase 9 briefed: the answers reach Maria's totals through Supabase, over the air on the 0.2.0 build. The owner sets up Supabase first (`docs/OWNER-SETUP.md`). See "Decisions (30 Nov 2026)" in `docs/V2.md`.
+- **30 Nov 2026, afternoon** · Phase 10 briefed: notifications, with a new build (0.3.0). The package name stays `com.yogawithmaria.app`; news from Maria is sent by day in Nairobi time, where most of the students live. The owner sets up Firebase first (`docs/OWNER-SETUP.md`). See "Decisions (30 Nov 2026, afternoon)" in `docs/V2.md`.
 
 ## Decisions waiting for the owner
 
-- **The name and the package name.** Needed before Phase 10 (notifications) or before the first upload to Google (Phase 11), whichever comes first. The name can change later; the package name never can, and it shows in the store address: `play.google.com/store/apps/details?id=<package>`. Ask Maria what she wants to be called. A neutral package such as `com.yogawithmaria.app` survives a rename of the app.
+- **The name.** The package name is decided (`com.yogawithmaria.app`, 30 Nov 2026) and can never change. The visible name can change any time until the store listing (Phase 11), and even after. Ask Maria what she wants to be called.
 - **Whose developer account.** Yours or Maria's. Google shows the account holder's legal name and country on the store page. If Maria should be the public face, either she opens the account, or you open it and accept that your name is shown. An app can be transferred to another account later.
 - **"Trader" or not.** Google asks whether you publish as a business (a "trader", in EU law). A trader's address and phone are shown publicly. The app is free but it advertises Maria's paid classes, so this is not obvious. Read Google's own page on it before answering; Claude is not a lawyer and neither answer is safe to guess.
 - **Maria's videos: unlisted or public on YouTube.** Unlisted keeps them for the app; public also makes them findable on YouTube, which is free advertising. It can differ per video.
 - **The contact email** shown on the privacy page and on the store listing. It is public. A dedicated address is wiser than a personal one. It goes in `content/site.yaml` as `contactEmail`, together with `publisher`, the name the store will show (Phase 3 adds that field).
-- **Where the students are**, for the hour notifications may be sent (`NOTIFY_TIMEZONE`, Phase 10).
+- ~~Where the students are~~: decided 30 Nov 2026, Nairobi time (`NOTIFY_TIMEZONE` may change it, `docs/OWNER-SETUP.md`).
 
 ## Not certain: to check when you get there
 
