@@ -537,8 +537,10 @@ export const strings = {
     rangeAll: 'All',
     rangeDays: (days: number) => `${days} days`,
     answers: (n: number) => (n === 1 ? '1 answer' : `${n} answers`),
-    // Under the bar, so the bar is never the only way to read it.
-    counts: (gentle: number, right: number, much: number) => `${gentle} too gentle · ${right} just right · ${much} too much`,
+    // Under the bar, so the bar is never the only way to read it. Each part's words are held
+    // together (no-break spaces), so a long line breaks only between the parts.
+    counts: (gentle: number, right: number, much: number) =>
+      [`${gentle} too gentle`, `${right} just right`, `${much} too much`].map((part) => part.replace(/ /g, '\u00a0')).join(' · '),
     // "Calmer 3 · Tired 1".
     feeling: (word: string, n: number) => `${word} ${n}`,
     joined: (parts: string[]) => parts.join(' · '),
