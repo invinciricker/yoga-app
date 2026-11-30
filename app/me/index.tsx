@@ -8,6 +8,9 @@
  * line. Saved stays whenever something is saved (otherwise, with fewer than 8 lessons, the saved
  * lessons could not be found anywhere).
  *
+ * Phase 10: Notifications, after Appearance (never on the web): the daily nudge and its time, news
+ * from the teacher when the backend is set up, and the phone's settings line when it blocks them.
+ *
  * Phase 9, Maria's side, only when the backend is set up: at the very bottom, under everything (the
  * design gallery too), a small quiet "Teacher sign in". Once signed in as a teacher: "How lessons
  * felt" first on the page, right under the title, and "Sign out of the teacher account" where
@@ -26,12 +29,14 @@ import { useJournal } from '@/journal/store';
 import { tick } from '@/lib/haptics';
 import { routes, useBack } from '@/lib/nav';
 import { usePrefs } from '@/lib/prefs';
+import { pickTime } from '@/lib/timePicker';
 import { isPreview } from '@/lib/variant';
+import { blocked, openPhoneSettings, setNews, setNudge, setNudgeTime, timeText, useNotify, useNotifyOffered } from '@/notifications';
 import { savedLessons } from '@/practice/progress';
 import { usePractice } from '@/practice/store';
 import { strings } from '@/strings';
 import { space, type Appearance } from '@/theme';
-import { Arrive, Button, Chip, IconButton, ListCard, Screen, SectionHeader, SettingsRow, size, Text, WeekCard } from '@/ui';
+import { Arrive, Button, Chip, IconButton, ListCard, NotifySettings, Screen, SectionHeader, SettingsRow, size, Text, WeekCard } from '@/ui';
 
 const choices: { key: Appearance; label: string }[] = [
   { key: 'system', label: strings.me.system },
@@ -55,6 +60,13 @@ export default function YouScreen() {
   const teacher = useTeacher((s) => s.signedIn);
   // Said only once a deletion has been tried and could not reach the database.
   const owed = useBackend((s) => s.deletionOwed && !s.deleting);
+  // Phase 10: notifications.
+  const offered = useNotifyOffered();
+  const nudge = useNotify((s) => s.nudge);
+  const nudgeTime = useNotify((s) => s.time);
+  const news = useNotify((s) => s.news);
+  const noFirebase = useNotify((s) => s.noFirebase);
+  const phoneBlocks = useNotify((s) => blocked(s.permission));
   const sum = totals(entries);
   const savedCount = savedLessons(content, saved).length;
   const numbers = [
@@ -148,14 +160,48 @@ export default function YouScreen() {
         </ListCard>
       </Arrive>
 
-      <Arrive index={3}>
+      {offered.available ? (
+        <Arrive index={3} style={styles.block}>
+          <SectionHeader title={strings.notify.title} />
+          <NotifySettings
+            nudge={nudge}
+            time={timeText(nudgeTime)}
+            onNudge={(on) => {
+              tick();
+              void setNudge(on);
+            }}
+            onTime={() => {
+              void pickTime(nudgeTime).then((chosen) => {
+                if (chosen) void setNudgeTime(chosen);
+              });
+            }}
+            news={
+              offered.news
+                ? {
+                    on: news,
+                    teacher: content.site.teacherFirstName,
+                    notInBuild: noFirebase,
+                    onChange: (on) => {
+                      tick();
+                      void setNews(on);
+                    },
+                  }
+                : undefined
+            }
+            blocked={phoneBlocks}
+            onOpenSettings={() => void openPhoneSettings()}
+          />
+        </Arrive>
+      ) : null}
+
+      <Arrive index={4}>
         <ListCard>
           <SettingsRow label={strings.me.about} onPress={() => router.push(routes.about)} />
           <SettingsRow label={strings.me.privacy} onPress={() => router.push(routes.privacy)} />
         </ListCard>
       </Arrive>
 
-      <Arrive index={4} style={styles.block}>
+      <Arrive index={5} style={styles.block}>
         <ListCard>
           <SettingsRow label={strings.me.deleteData} danger onPress={() => router.push(routes.deleteData)} />
         </ListCard>
@@ -167,7 +213,7 @@ export default function YouScreen() {
       </Arrive>
 
       {isPreview || enabled ? (
-        <Arrive index={5} style={styles.bottom}>
+        <Arrive index={6} style={styles.bottom}>
           {isPreview ? (
             <Button kind="quiet" label={strings.me.galleryLink} onPress={() => router.push(routes.gallery)} style={styles.galleryLink} />
           ) : null}
