@@ -49,11 +49,13 @@ flow:                               # "The flow": the poses in order
     note: Both sides                # optional
 note: What Maria wants you to notice in this lesson.   # "A note from Maria", 400 at most
 featured: true                      # may be the big card on Today
-notify: true                        # send a notification when first published (from Phase 5)
+notify: true                        # announce it once to those who switched news on (Phase 10, see below)
 ---
 
 The description, in Markdown. One or two short paragraphs is best.
 ```
+
+**`notify: true`** (lessons and notes, from Phase 10): the people who switched on "New from Maria" get one notification about it, once. Only within two days of its `published` day (a later date in `published` waits for that day), between 08:00 and 21:00 Nairobi time, and never more than one notification a day: items published the same day share one message, and anything past the day's first message waits for the next day. Never for a draft or a sample. Keep it for things worth a notification: a new lesson, a longer note. Off unless written.
 
 **Focus list** (the word to write → what the app shows): `whole-body` → Whole body · `hips` → Hips · `back` → Back · `shoulders` → Shoulders · `legs` → Legs · `core` → Core · `balance` → Balance · `breath` → Breath · `sleep` → Sleep · `energy` → Energy. A new one needs the architect: it is a change to the schema.
 

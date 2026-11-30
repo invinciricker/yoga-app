@@ -22,7 +22,7 @@ Written by Claude chat for Ricky, 16 Nov 2026. Read this once, slowly. It explai
 | **Google Play Console** | Google's website for app developers | Where you upload the app, describe it, run the tests, and publish | $25, once |
 | **YouTube** | You know it | Stores and plays Maria's videos, at any length, from her phone | Free |
 | **Supabase** (Phase 4) | A small online database | Receives the one-tap answers ("too gentle / just right / too much") and shows Maria the totals | Free plan |
-| **Firebase** (Phase 5) | Google's service for apps | Only used as the pipe that Android notifications must pass through | Free |
+| **Firebase** (Phase 10) | Google's service for apps | Only used as the pipe that Android notifications must pass through | Free |
 | **Cloudflare** (later) | Storage for files | Our own video hosting, which allows offline viewing | Free up to 10 GB, card required |
 
 ## How this differs from a website

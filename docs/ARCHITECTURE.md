@@ -102,6 +102,20 @@ Formats: `docs/CONTENT.md`. The contract: `shared/content-schema.ts`.
 - **Sleeping**: a free Supabase project pauses after about a week with too little activity. The "Keep Supabase awake" workflow calls `ping` twice a week. GitHub switches scheduled workflows off after 60 days without any change to the repository (it sends an email first): Actions → the workflow → Enable workflow.
 - **Keys**: Supabase names its keys "publishable" (`sb_publishable_…`, public) and "secret" (`sb_secret_…`, acts as the `service_role`; only ever in a GitHub secret, from Phase 10). The old `anon` and `service_role` keys are being retired (Supabase's dashboard said "early 2027" on 30 Nov 2026): never use them.
 
+## Notifications (from Phase 10)
+
+Brief: `docs/phases/phase-10.md`. Two kinds, both off until the person says yes.
+
+- **The daily nudge** never leaves the phone: `expo-notifications` plans one local notification per day for the next seven days, skipping a day that already has a candle, and plans again whenever the app opens. No server, no token, no exact alarm.
+- **News from Maria** comes from a server, so it needs Android's pipe, Firebase Cloud Messaging (FCM), and Expo's push service on top of it:
+  1. The person switches it on. The app gets an Expo push token (Expo asks FCM for the phone's own address) and registers it with `rpc('register_push_token')` under the student's anonymous identity (`src/backend/`).
+  2. Maria's lesson or note, marked `notify: true`, is merged; `pages.yml` publishes it.
+  3. `notify.yml` runs `tools/notify/` with the secret key (`service_role`): it reads the content, keeps the items not yet in `sent_notifications`, waits for the day in `NOTIFY_TIMEZONE` (`Africa/Nairobi` unless set), sends one message to every enabled token through Expo's push API, records the items, and deletes the tokens Expo reports as dead and those switched off.
+  4. Expo hands the message to FCM with the owner's FCM V1 key (uploaded on expo.dev); FCM delivers it; tapping opens the item.
+- **Firebase sleeps until asked**: `firebase_messaging_auto_init_enabled` is `false` in the manifest, so no token is made, and Google is not contacted, before the person says yes.
+- **`google-services.json` and the fingerprint.** The file is not secret (it is inside every copy of the app) but is kept out of the public repository. It reaches EAS Build as the file variable `GOOGLE_SERVICES_JSON`; the `eas-build-pre-install` script copies it to `./google-services.json`, which `app.config.ts` names only when it exists, and which `.fingerprintignore` leaves out of the fingerprint. Never point `googleServicesFile` at the variable's own path, as Expo's guide does: `@expo/fingerprint` hashes the file's contents wherever it is, so the build (with the file) and the updates published from GitHub (without it) would get different fingerprints, and no update would reach the phone (tested on 30 Nov 2026).
+- **Keys**: the FCM V1 key lives only in Expo's credentials, one entry per application id (`…preview` from Phase 10, the store id from Phase 11). Supabase's secret key lives only in the GitHub secret. `EXPO_TOKEN` is reused to sign pushes once the owner turns on Expo's enhanced push security.
+
 ## Builds and updates
 
 - **Two variants of one app**, chosen by `APP_VARIANT` in `app.config.ts` and exposed to the code as `extra.variant`: `preview` ("Yoga (preview)", package ending in `.preview`, reads `preview.json`, shows the design gallery and the demo switches) and `production` (the real name and package, reads `content.json`). Both can be installed on one phone. The web export is always `preview`.
@@ -114,8 +128,8 @@ Formats: `docs/CONTENT.md`. The contract: `shared/content-schema.ts`.
   | `pages.yml` | push to `main` | content build + site + web export → GitHub Pages | none |
   | `preview-update.yml` | push to `main` that touches app code | `eas update --channel preview` | `EXPO_TOKEN` |
   | `android-build.yml` | by hand ("Run workflow", choose `preview` or `production`) | `eas build --platform android --non-interactive --no-wait` | `EXPO_TOKEN` |
-  | `keepalive.yml` | Phase 4, twice a week | one request to Supabase | none (publishable key) |
-  | `notify.yml` | Phase 5, after `pages.yml` and hourly by day | announces new content once | `SUPABASE_SECRET_KEY` |
+  | `keepalive.yml` | Phase 9, Mondays and Thursdays, and by hand | one request to Supabase | none (publishable key) |
+  | `notify.yml` | Phase 10, after `pages.yml`, every hour, and by hand | announces Maria's new lessons and notes once; deletes switched-off tokens | `SUPABASE_SECRET_KEY`, and `EXPO_TOKEN` if push security is on |
   A workflow that needs a secret must end quietly with a clear message when the secret is missing, never fail red: the owner adds secrets phase by phase.
 - The free EAS plan gives 15 Android builds a month in a slow queue (waits of an hour happen), and stops a build after 45 minutes. Spend builds only when the native side changed.
 
