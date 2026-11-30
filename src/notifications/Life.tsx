@@ -36,13 +36,21 @@ function notifyInWebAddress(): string | undefined {
   return new URLSearchParams(location.search).get('notify') ?? undefined;
 }
 
-/** The launch tap, read once when the app starts (only on a phone). */
+/** Every tap handled this session, by notification id: the launch tap may also reach the listener. */
+const seen = new Set<string>();
+/** The launch tap, read once per session (React may run a state's first value twice in development). */
+let launch: { tap?: Arrival } | undefined;
+
 function launchTap(): Arrival | undefined {
-  try {
-    return available() ? driver().launchTap() : undefined;
-  } catch {
-    return undefined;
+  if (!launch) {
+    try {
+      launch = { tap: available() ? driver().launchTap() : undefined };
+    } catch {
+      launch = {};
+    }
+    if (launch.tap) seen.add(launch.tap.id);
   }
+  return launch.tap;
 }
 
 export function NotifyLife(): null {
@@ -69,7 +77,11 @@ export function NotifyLife(): null {
       received: (arrival) => {
         if (arrival.remote) void useContent.getState().refresh();
       },
-      tapped: (arrival) => setTap(arrival),
+      tapped: (arrival) => {
+        if (seen.has(arrival.id)) return; // already handled (the tap that launched the app)
+        seen.add(arrival.id);
+        setTap(arrival);
+      },
     });
     void wakeNotifications();
     const foreground = AppState.addEventListener('change', (state) => {
@@ -97,6 +109,7 @@ export function NotifyLife(): null {
     void targetOf(tap.data).then((target) => {
       if (cancelled) return;
       setTap(undefined);
+      if (launch) launch.tap = undefined; // handled: a later mount never opens it again
       if (router.canDismiss()) router.dismissAll();
       if (target.to === 'lesson') router.push(routes.lesson(target.slug));
       else if (target.to === 'note') router.push(routes.note(target.slug));
