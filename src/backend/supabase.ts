@@ -128,6 +128,12 @@ export const supabaseDriver: Driver = {
         return dbOutcome(error, status);
       }, 'offline' as Outcome),
 
+    registerPushToken: (row) =>
+      safely(async () => {
+        const { error, status } = await client('student').rpc('register_push_token', row);
+        return dbOutcome(error, status);
+      }, 'offline' as Outcome),
+
     signOut: () =>
       safely(async () => {
         // "local": the session leaves this phone at once, whatever the network does.

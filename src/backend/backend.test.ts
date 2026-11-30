@@ -40,6 +40,7 @@ jest.mock('./supabase', () => {
         signInAnonymously: record('signInAnonymously', 'offline'),
         upsertReaction: record('upsert', 'offline'),
         deleteMyData: record('delete_my_data', 'offline'),
+        registerPushToken: record('register_push_token', 'offline'),
         signOut: record('signOut', undefined),
       },
       teacher: {

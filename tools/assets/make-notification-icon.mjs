@@ -5,6 +5,8 @@
 // Phase 11 redraws it with the real icon. Kept apart from make-icons.mjs on purpose: running that
 // script again could change the other pictures by a few bytes, and every picture named in
 // app.config.ts is part of the build's fingerprint.
+import { Buffer } from 'node:buffer';
+
 import sharp from 'sharp';
 
 const SIZE = 96;

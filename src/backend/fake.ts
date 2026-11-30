@@ -110,6 +110,8 @@ export type FakeWorld = {
   teachers: Set<string>;
   /** Answers sent from this phone (the invented ones are added when the totals are asked for). */
   rows: Row[];
+  /** Notification addresses registered (Phase 10), by token, as push_tokens holds them. */
+  tokens: Map<string, { user: string; enabled: boolean }>;
   /** Every request, in order: "upsert lesson-a", "delete_my_data", "signInAnonymously"… */
   log: string[];
   /** When set, every request waits for it first (a test holds a send "on its way"). */
@@ -123,7 +125,7 @@ export type FakeWorld = {
 export const fakeWorld: FakeWorld = freshWorld();
 
 function freshWorld(): FakeWorld {
-  return { online: true, anonymousSignIns: 0, teachers: new Set([FAKE_TEACHER]), rows: [], log: [], invented: true, waiting: 0 };
+  return { online: true, anonymousSignIns: 0, teachers: new Set([FAKE_TEACHER]), rows: [], tokens: new Map(), log: [], invented: true, waiting: 0 };
 }
 
 /** Back to an empty world: online, no sessions, no answers, Maria on the teachers list. */
@@ -188,6 +190,17 @@ export const fakeDriver: Driver = {
       const user = fakeWorld.student;
       if (!user) return 'offline';
       fakeWorld.rows = fakeWorld.rows.filter((r) => r.user !== user);
+      for (const [token, row] of fakeWorld.tokens) if (row.user === user) fakeWorld.tokens.delete(token);
+      return 'ok';
+    },
+    registerPushToken: async (row) => {
+      if (!(await request(`register_push_token ${row.p_enabled ? 'on' : 'off'}`))) return 'offline';
+      const user = fakeWorld.student;
+      if (!user) return 'offline'; // no session: the real database answers 401
+      // The database's own check (push_tokens.token: 20 to 200 characters).
+      if (row.p_token.length < 20 || row.p_token.length > 200) return 'refused';
+      // A token belongs to one identity: registering it again moves it (a reinstall, Delete my data).
+      fakeWorld.tokens.set(row.p_token, { user, enabled: row.p_enabled });
       return 'ok';
     },
     signOut: async () => {

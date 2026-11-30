@@ -495,6 +495,43 @@ export const strings = {
     teacherSignOut: 'Sign out of the teacher account',
     howLessonsFelt: 'How lessons felt',
   },
+  // Phase 10: notifications. The daily nudge, news from the teacher, Today's card and You's section.
+  notify: {
+    // The two channels, as Android names them in the phone's settings.
+    nudgeChannel: 'Daily nudge',
+    newsChannel: (teacher: string) => `New from ${teacher}`,
+    // The daily nudge, title then text, by weekday (Sunday first, as Date.getDay() counts). No guilt,
+    // no streak.
+    nudges: (teacher: string): readonly { title: string; body: string }[] => [
+      { title: 'A quiet minute', body: 'Sit, breathe, or write a line about your week.' },
+      { title: 'A small practice?', body: 'A lesson, a breath, a few quiet minutes. Whatever fits today.' },
+      { title: 'Three minutes is enough', body: 'One breathing exercise, or one line in your journal.' },
+      { title: 'Here when you’re ready', body: 'Today has one small suggestion for each part of the practice.' },
+      { title: 'A pause for you', body: 'Move, breathe, sit or write. Just one.' },
+      { title: 'Something gentle', body: 'A few minutes on the mat, or a few minutes of quiet.' },
+      { title: 'Slow down for a moment', body: `A short lesson from ${teacher} is waiting.` },
+    ],
+    // Today's card, once, after the first candle.
+    cardTitle: 'A quiet nudge?',
+    cardText: (time: string) => `Once a day around ${time}, only on days you have not practised yet.`,
+    cardNews: (teacher: string) => `And a word when ${teacher} shares something new.`,
+    yes: 'Yes, please',
+    notNow: 'Not now',
+    cardDone: 'Done. You can change it in You.',
+    // You → Notifications, after Appearance.
+    title: 'Notifications',
+    nudge: 'Daily nudge',
+    nudgeOff: 'Once a day, at a time you choose.',
+    nudgeOn: (time: string) => `Around ${time}, only on days you have not practised yet.`,
+    time: 'Time',
+    timeHint: 'Opens your phone’s time picker',
+    news: (teacher: string) => `New from ${teacher}`,
+    newsLine: (teacher: string) => `When ${teacher} shares a new lesson or note. Never more than one a day.`,
+    notInBuild: 'Not in this build yet.',
+    // When the phone blocks the app's notifications (refused, or switched off in the phone's settings).
+    blocked: 'Notifications are off for this app in your phone’s settings.',
+    openSettings: 'Open settings',
+  },
   // You → Saved.
   saved: {
     title: 'Saved',
@@ -708,6 +745,22 @@ export const strings = {
         paused: 'Paused, with the time left',
         reduced: 'Reduce motion: the aura does not drift, and the room dims in one short fade',
       },
+    },
+    // Phase 10: notifications.
+    notify: {
+      label: 'Notifications: Today’s card and You’s section, in their states',
+      tryNudge: 'Nudge me in a minute',
+      tryLine: 'Plans one nudge, with today’s words, 60 seconds from now, whatever the candles. Lock the phone and wait: Android may bring it a few minutes late.',
+      tried: (time: string) => `Planned for ${time}.`,
+      tryFailed: 'Notifications are not allowed for this app yet. Switch on the daily nudge in You first.',
+      tryWeb: 'Only on a phone.',
+      cardAsk: 'The card, as it first shows',
+      cardDone: 'After “Yes, please”',
+      cardBlocked: 'After “Yes, please”, refused by the phone',
+      sectionOff: 'Both off',
+      sectionOn: 'On, with the time',
+      sectionBlocked: 'Blocked by the phone',
+      sectionNoFirebase: 'A build without Firebase',
     },
     // Phase 9: Maria's side.
     teacher: 'How lessons felt: the cards, from the fake backend’s invented answers, and a field',

@@ -16,6 +16,7 @@ import { useJournal } from '@/journal/store';
 import { useReduceMotion } from '@/lib/motion';
 import { usePrefs } from '@/lib/prefs';
 import { useSit } from '@/meditate/settings';
+import { NotifyLife, useNotify } from '@/notifications';
 import { SampleFromAddress } from '@/practice/demo';
 import { usePractice } from '@/practice/store';
 import { fontFiles } from '@/theme/fonts';
@@ -94,8 +95,10 @@ export default function RootLayout() {
   // Phase 9: what the backend remembers (a deletion owed) and whether this phone is a teacher's.
   const backendStarted = useBackend((s) => s.started);
   const teacherStarted = useTeacher((s) => s.started);
+  // Phase 10: the notification settings (Today's card and You read them on their first drawing).
+  const notifyStarted = useNotify((s) => s.started);
   const progressStarted =
-    daysStarted && practiceStarted && journalStarted && breatheStarted && sitStarted && backendStarted && teacherStarted;
+    daysStarted && practiceStarted && journalStarted && breatheStarted && sitStarted && backendStarted && teacherStarted && notifyStarted;
   const ready = fontsReady && contentStarted && prefsStarted && progressStarted;
 
   // Once, when the app opens: read the preferences, the person's progress and their journal; show
@@ -109,6 +112,7 @@ export default function RootLayout() {
     void useSit.getState().start();
     void useBackend.getState().start();
     void useTeacher.getState().start();
+    void useNotify.getState().start();
     void useContent.getState().start();
   }, []);
 
@@ -130,6 +134,8 @@ export default function RootLayout() {
       <SampleFromAddress />
       {/* Phase 9: sends the answers waiting and finishes a deletion owed, at launch and on return. */}
       <BackendLife />
+      {/* Phase 10: the channels, the week of nudges, news brought up to date, and taps. Asks nothing. */}
+      <NotifyLife />
       <Screens />
     </ThemeProvider>
   );
