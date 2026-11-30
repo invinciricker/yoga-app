@@ -16,7 +16,7 @@ Until now the answer to "How did that feel?" stayed on the phone. This phase sen
 ## 1. The two values
 
 The owner's message gives the **address** (`https://<20 letters>.supabase.co`) and the **publishable key** (`sb_publishable_…`). Both are public by design: put them in `src/config.ts` as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, with a comment saying so.
-- Never a secret key (`sb_secret_…`), a key that looks like a long token starting with `eyJ`, or a database password. If the message holds one: do not write it anywhere, and say at the top of the pull request that it must be replaced ("If a key leaks" in `docs/OWNER-SETUP.md`). An `eyJ…` "anon" key is the old kind, which Supabase retires at the end of 2026: ask for the publishable one instead.
+- Never a secret key (`sb_secret_…`), a key that looks like a long token starting with `eyJ`, or a database password. If the message holds one: do not write it anywhere, and say at the top of the pull request that it must be replaced ("If a key leaks" in `docs/OWNER-SETUP.md`). An `eyJ…` "anon" key is the old kind, which Supabase is retiring ("early 2027", says its dashboard): ask for the publishable one instead. (The project already exists: `https://dcmtloxhhlfddjigaemt.supabase.co`, and its publishable key starts with `sb_publishable_Bn5x`.)
 - Add a test that fails if `src/config.ts` ever holds `sb_secret_` or an `eyJ` token.
 - If the values are missing: build everything on the fake backend (section 2), leave both empty, and say so at the top of the pull request. With both empty the app hides every online feature and behaves exactly as in Phase 8.
 

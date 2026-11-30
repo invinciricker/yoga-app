@@ -100,7 +100,7 @@ Formats: `docs/CONTENT.md`. The contract: `shared/content-schema.ts`.
 - **Delete my data**: `rpc('delete_my_data')` with the student session, then the student signs out. Owed and finished later when the phone is offline.
 - **Config**: `src/config.ts` holds the Supabase address and publishable key, both public. Both empty means every backend feature is hidden and the app behaves as in Phase 8. The tests run on a fake backend.
 - **Sleeping**: a free Supabase project pauses after about a week with too little activity. The "Keep Supabase awake" workflow calls `ping` twice a week. GitHub switches scheduled workflows off after 60 days without any change to the repository (it sends an email first): Actions → the workflow → Enable workflow.
-- **Keys**: Supabase names its keys "publishable" (`sb_publishable_…`, public) and "secret" (`sb_secret_…`, acts as the `service_role`; only ever in a GitHub secret, from Phase 10). The old `anon` and `service_role` keys stop working at the end of 2026: never use them.
+- **Keys**: Supabase names its keys "publishable" (`sb_publishable_…`, public) and "secret" (`sb_secret_…`, acts as the `service_role`; only ever in a GitHub secret, from Phase 10). The old `anon` and `service_role` keys are being retired (Supabase's dashboard said "early 2027" on 30 Nov 2026): never use them.
 
 ## Builds and updates
 

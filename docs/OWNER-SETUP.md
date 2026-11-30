@@ -27,19 +27,19 @@ Nothing to set up. But Maria's page shows sample text until her real details are
 
 ## Before Phase 9: Supabase
 
-Rewritten by Claude chat on 30 Nov 2026 for the Supabase of that day. About 15 minutes, easier on a computer. Free plan: never enter a card.
+Rewritten by Claude chat on 30 Nov 2026 for the Supabase of that day, and done that morning with Claude in the owner's Chrome (project `yoga-app`, address `https://dcmtloxhhlfddjigaemt.supabase.co`). Kept here in case it must be done again. About 15 minutes, easier on a computer. Free plan: never enter a card.
 
 1. **Account.** supabase.com → **Start your project** → **Continue with GitHub** (your `invinciricker` account) → accept.
 2. **Project.** **New project**. If it asks for an organization first: name it `Yoga with Maria`, plan **Free**. Then:
    - Project name: `yoga-app`.
    - Database password: **Generate a password**, then copy it into your private note. The app never needs it, but you cannot see it again.
-   - Region: open the list and choose the **specific** region **West EU (Paris)**, not the general "Europe" (that one may put the data in London or Zurich, outside the EU). If Paris is missing, choose **Central EU (Frankfurt)**.
-   - If you see security options: keep the **Data API** on, with the **public** schema. Leave the other boxes as they are.
+   - Region: the form shows the general region "Europe". Click **Need a specific region?** and choose **West EU (Paris)** (the general "Europe" may put the data in London or Zurich, outside the EU). If Paris is missing, choose **Central EU (Frankfurt)**.
+   - Data access: keep **Enable Data API** ticked. Leave **Grant API access to new tables automatically** and **Enable RLS on new tables automatically** unticked: the database file gives every right itself and switches the row rules on itself.
    - **Create new project**. Wait about two minutes, until the project page is ready.
 3. **Let the app give itself a random number.** **Authentication** → **Sign In / Providers** → switch on **Allow anonymous sign-ins** → **Save**. Leave **Allow new users to sign up** on: switching it off also blocks the anonymous sign-ins. It is harmless: an account that is not in the teachers list can do no more than an anonymous one.
-4. **Keep internet addresses out of the database.** **Authentication** → **Audit Logs** → switch on **Disable writing auth audit logs to project database** → **Save**. (The privacy page promises that addresses are only kept in Supabase's short-lived logs.)
-5. **Create the tables.** **SQL Editor** → **New query**. In another tab, open the file `supabase/migrations/20261116000000_init.sql` on GitHub, press **Raw**, select everything, copy. Paste it in the query → **Run**. It should say "Success. No rows returned". If Supabase asks whether to run a query that changes rights, say yes: this file only creates things. If it says something "already exists", stop and tell Claude.
-6. **A teacher sign-in for you**, to test. **Authentication** → **Users** → **Add user** → **Create new user** → your email, a password (keep it in your note), tick **Auto Confirm User** → **Create user**.
+4. **Keep internet addresses out of the database.** **Authentication** → **Audit Logs**: **Write audit logs to the database** must be **off**. It is off on a new project (30 Nov 2026); if it is on, switch it off → **Save changes**. (The privacy page promises that addresses are only kept in Supabase's short-lived logs.)
+5. **Create the tables.** **SQL Editor** → **New query**. In another tab, open the file `supabase/migrations/20261116000000_init.sql` on GitHub, press **Raw**, select everything, copy. Paste it in the query → **Run**. Supabase warns "Potential issue detected: this query includes destructive operations", because the file takes default rights back before giving the right ones: click **Run query** (on a new project it only creates things). It should then say "Success. No rows returned". If it says something "already exists", stop and tell Claude.
+6. **A teacher sign-in for you**, to test. **Authentication** → **Users** → **Add user** → **Create new user** → your email, a password (keep it in your note), leave **Auto confirm user?** ticked → **Create user**.
 7. **Make it a teacher.** **SQL Editor** → **New query** → paste this line, with your email between the quotes → **Run**:
    ```sql
    insert into public.teachers (user_id) select id from auth.users where email = 'you@example.com';
