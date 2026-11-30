@@ -13,6 +13,10 @@
       "licence": "MIT License"
     },
     {
+      "name": "@supabase/supabase-js",
+      "licence": "MIT License"
+    },
+    {
       "name": "expo",
       "licence": "MIT License"
     },
