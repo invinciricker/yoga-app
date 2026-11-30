@@ -4,10 +4,9 @@
  */
 import { useContent } from '@/content/store';
 
-import { FAKE_TEACHER, fakeWorld, inventedRows, resetFake, statsOf } from './fake';
+import { FAKE_TEACHER, fakeWorld, inventedTotals, resetFake } from './fake';
 import { canUseFake, useBackend } from './state';
 import { useTeacher } from './teacher';
-import { normalizeStats } from './totals';
 
 export type FakeScene = { teacher: boolean; offline: boolean; owed: boolean };
 
@@ -35,7 +34,7 @@ export function turnOnFake(scene: FakeScene, now = new Date()): void {
   if (scene.owed) fakeWorld.student = 'anonymous-0';
   useBackend.setState({ fake: true, answersSince: now.toISOString(), deletionOwed: scene.owed });
   const slugs = useContent.getState().content.lessons.map((l) => l.slug);
-  const rows = normalizeStats(statsOf(inventedRows(slugs, now), null));
+  const rows = inventedTotals(slugs, now);
   useTeacher.setState({
     signedIn: scene.teacher,
     seen: scene.teacher ? { all: { rows, at: seenYesterday(now).toISOString() } } : {},

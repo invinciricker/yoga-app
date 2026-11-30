@@ -4,7 +4,8 @@
  *            that sits on a cover ("Begin"). Gold as a fill, with a hairline around it.
  *   ghost    a hairline outline, for second choices. With small, 40 high (the touch area stays 48):
  *            "New page" on a row of the Journal's shelf.
- *   quiet    text only, for the least important action.
+ *   quiet    text only, for the least important action. With small, its words are small and muted
+ *            (meta, text.muted), still 48 high: "Teacher sign in" at the bottom of You (Phase 9).
  *   link     gold words, with the icon after them ("Read the note →").
  *   glass    a translucent pill for the top of a cover or the billboard ("Meet Maria →").
  *            48 high; with small, 40 high (the touch area stays 48).
@@ -33,7 +34,7 @@ export type ButtonProps = {
   iconFilled?: boolean;
   /** "pill": 52 high with fully round ends, as wide as its words. */
   shape?: 'block' | 'pill';
-  /** Glass and ghost only: the smaller pill, 40 high. */
+  /** Glass and ghost: the smaller pill, 40 high. Quiet: small, muted words (the target stays 48). */
   small?: boolean;
   /** Quiet and link only: drawn on a cover, so the words use the onCover.* colours. */
   onCover?: boolean;
@@ -72,7 +73,9 @@ export function Button({
   const { color } = useTheme();
   const styles = useStyles();
   const coverInk = onCover ? onCoverInk[kind] : undefined;
-  const l = coverInk ? { ...look[kind], ink: coverInk, iconInk: coverInk } : look[kind];
+  const quietSmall = kind === 'quiet' && small;
+  const base = quietSmall ? { ...look.quiet, text: 'meta' as const, ink: 'text.muted' as const, iconInk: 'text.muted' as const } : look[kind];
+  const l = coverInk ? { ...base, ink: coverInk, iconInk: coverInk } : base;
   const compact = (kind === 'glass' || kind === 'ghost') && small;
   const icon = Icon ? (
     <Icon

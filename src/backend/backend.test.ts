@@ -17,7 +17,7 @@ import { fakeScene, seenYesterday, turnOnFake } from './scene';
 import { parseBackend, sendsAnswers, useBackend } from './state';
 import { supabaseDriver } from './supabase';
 import { parseTeacher, refreshTotals, signIn, signOut, totals, useTeacher } from './teacher';
-import { normalizeStats, sinceOf, totalsView } from './totals';
+import { lastUpdated, normalizeStats, sinceOf, totalsView } from './totals';
 
 // The phone's storage, in memory (it knows getItem, setItem, removeItem).
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -454,6 +454,13 @@ describe('the totals ("Watch out for" 4)', () => {
     expect(await refreshTotals('all', now)).toBe('signedOut');
     expect(useTeacher.getState()).toMatchObject({ signedIn: false, seen: {} });
     expect(fakeWorld.teacher).toBeUndefined();
+  });
+
+  it('says when the last totals were seen', () => {
+    const at = new Date(2026, 10, 29, 18, 40);
+    expect(lastUpdated(at, new Date(2026, 10, 29, 22, 0))).toBe('Last updated today, 18:40.');
+    expect(lastUpdated(at, new Date(2026, 10, 30, 9, 0))).toBe('Last updated yesterday, 18:40.');
+    expect(lastUpdated(at, new Date(2026, 11, 2, 9, 0))).toBe('Last updated 29 November, 18:40.');
   });
 
   it('normalizeStats reads leniently', () => {

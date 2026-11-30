@@ -14,7 +14,8 @@
  */
 export { sendNow, sendPending, sendSoon } from './answers';
 export { deleteOnline } from './deletion';
+export { inventedTotals } from './fake';
 export { BackendLife } from './Life';
 export { enabled, sendsAnswers, useBackend, useOnline } from './state';
 export { isTeacher, refreshTotals, signIn, signOut, totals, useTeacher, type SignInResult } from './teacher';
-export { chosenFeelings, rangeDays, ranges, totalsView, type LessonTotals, type Range } from './totals';
+export { chosenFeelings, lastUpdated, rangeDays, ranges, totalsView, type LessonTotals, type Range } from './totals';

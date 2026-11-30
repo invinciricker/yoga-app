@@ -1,13 +1,16 @@
 /**
- * Maria's totals ("How lessons felt"): pure, tested in totals.test.ts.
+ * Maria’s totals ("How lessons felt"): pure, tested in backend.test.ts.
  *
  *   sinceOf        which `since` each chip asks the database for
  *   normalizeStats what rpc('reaction_stats') gave, read leniently: counts may arrive as text
  *                  (Postgres bigint), broken rows are left out
  *   totalsView     what the page shows: one card per lesson the content knows, and the answers
  *                  for slugs it does not know summed into one number (never a raw slug)
+ *   lastUpdated    "Last updated yesterday, 18:40.", under the last totals seen when offline
  */
+import { dayOf } from '@/content/selectors';
 import { feelings, type Feeling } from '@/practice/types';
+import { strings } from '@/strings';
 
 export type Range = 'all' | 'd30' | 'd7';
 /** The chips, in their order on the page: All first. */
@@ -96,4 +99,20 @@ export function totalsView(rows: readonly LessonTotals[], titleOf: (slug: string
 /** The feelings that were chosen, with their counts, in the fixed order of the closing screen. */
 export function chosenFeelings(totals: LessonTotals): { feeling: Feeling; count: number }[] {
   return feelings.filter((f) => totals.feelings[f] > 0).map((f) => ({ feeling: f, count: totals.feelings[f] }));
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "Last updated today, 08:15." / "…yesterday, 18:40." / "…27 November, 18:40." (local time). */
+export function lastUpdated(at: Date, now: Date): string {
+  const day = dayOf(at);
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const word =
+    day === dayOf(now)
+      ? strings.teacher.today
+      : day === dayOf(yesterday)
+        ? strings.teacher.yesterday
+        : `${at.getDate()} ${strings.common.months[at.getMonth()]}`;
+  return strings.teacher.lastUpdated(word, `${pad(at.getHours())}:${pad(at.getMinutes())}`);
 }

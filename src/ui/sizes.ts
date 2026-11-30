@@ -91,4 +91,8 @@ export const size = {
   timeLine: 2, // the thin line along the bottom of the player that shows how much is left
   timeLineTrack: 0.18, // the strength of the line's spent part
   pacerFrame: 600, // a still frame of the player in the design gallery
+  // --- Phase 9: feedback reaches Maria (docs/phases/phase-9.md)
+  field: 52, // a field to type in (the teacher's email and password), as tall as the search field
+  totalsBar: 8, // the bar in three of "How lessons felt"
+  totalsGap: 2, // the gap between the bar's parts
 } as const;

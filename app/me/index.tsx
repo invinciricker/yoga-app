@@ -7,11 +7,17 @@
  * Before anything has been done, the numbers, the week and History give their place to one quiet
  * line. Saved stays whenever something is saved (otherwise, with fewer than 8 lessons, the saved
  * lessons could not be found anywhere).
+ *
+ * Phase 9, Maria's side, only when the backend is set up: at the very bottom, under everything (the
+ * design gallery too), a small quiet "Teacher sign in". Once signed in as a teacher: "How lessons
+ * felt" first on the page, right under the title, and "Sign out of the teacher account" where
+ * "Teacher sign in" was. Under "Delete my data", a quiet line while a deletion online is owed.
  */
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
+import { signOut, useBackend, useOnline, useTeacher } from '@/backend';
 import { useContent } from '@/content/store';
 import { useWeek } from '@/day/hooks';
 import { longestStreak, totals } from '@/day/record';
@@ -45,6 +51,10 @@ export default function YouScreen() {
   const saved = usePractice((s) => s.saved);
   const written = useJournal((s) => s.entries.some((e) => !e.skipped));
   const weekCard = useWeek();
+  const { enabled } = useOnline();
+  const teacher = useTeacher((s) => s.signedIn);
+  // Said only once a deletion has been tried and could not reach the database.
+  const owed = useBackend((s) => s.deletionOwed && !s.deleting);
   const sum = totals(entries);
   const savedCount = savedLessons(content, saved).length;
   const numbers = [
@@ -72,6 +82,12 @@ export default function YouScreen() {
         <Text variant="display" accessibilityRole="header">
           {strings.me.title}
         </Text>
+        {/* Maria's totals, first on the page once she is signed in (Phase 9). */}
+        {enabled && teacher ? (
+          <ListCard>
+            <SettingsRow label={strings.me.howLessonsFelt} onPress={() => router.push(routes.teacher)} />
+          </ListCard>
+        ) : null}
       </Arrive>
 
       {/* The person's practice: what was done, and where to find it again. */}
@@ -139,20 +155,38 @@ export default function YouScreen() {
         </ListCard>
       </Arrive>
 
-      <Arrive index={4}>
+      <Arrive index={4} style={styles.block}>
         <ListCard>
           <SettingsRow label={strings.me.deleteData} danger onPress={() => router.push(routes.deleteData)} />
         </ListCard>
+        {owed ? (
+          <Text variant="meta" color="text.muted">
+            {strings.me.deletionOwed}
+          </Text>
+        ) : null}
       </Arrive>
 
-      {isPreview ? (
-        <Arrive index={5}>
-          <Button
-            kind="quiet"
-            label={strings.me.galleryLink}
-            onPress={() => router.push(routes.gallery)}
-            style={styles.galleryLink}
-          />
+      {isPreview || enabled ? (
+        <Arrive index={5} style={styles.bottom}>
+          {isPreview ? (
+            <Button kind="quiet" label={strings.me.galleryLink} onPress={() => router.push(routes.gallery)} style={styles.galleryLink} />
+          ) : null}
+          {/* Maria's sign-in: under everything, small and quiet. Students never need it. */}
+          {enabled ? (
+            <Button
+              kind="quiet"
+              small
+              label={teacher ? strings.me.teacherSignOut : strings.me.teacherSignIn}
+              onPress={() => {
+                if (!teacher) router.push(routes.teacherSignIn);
+                else {
+                  tick();
+                  void signOut();
+                }
+              }}
+              style={styles.galleryLink}
+            />
+          ) : null}
         </Arrive>
       ) : null}
     </Screen>
@@ -168,6 +202,8 @@ const styles = StyleSheet.create({
   number: { flex: 1, minWidth: size.numberColumn, gap: space.xxs },
   // "Lining" figures: the old-style figures of this typeface sit low and look like letters.
   figure: { fontVariant: ['lining-nums', 'tabular-nums'] },
-  // The quiet button's words line up with the text above.
+  // The quiet buttons' words line up with the text above.
   galleryLink: { alignSelf: 'flex-start', marginLeft: -space.md },
+  // The gallery link and the teacher's sign-in sit close together, at the very bottom.
+  bottom: { marginTop: -space.xl },
 });

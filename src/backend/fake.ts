@@ -18,6 +18,7 @@
 import { useContent } from '@/content/store';
 import type { Difficulty, Feeling } from '@/practice/types';
 
+import { normalizeStats, type LessonTotals } from './totals';
 import type { Driver, Outcome, ReactionRow } from './types';
 
 /** The fake's two accounts, for checking the sign-in page. Any other password is wrong. */
@@ -89,6 +90,11 @@ export function statsOf(rows: readonly Row[], since: string | null): Record<stri
       tired: n(list, (r) => r.feeling === 'tired'),
       last_at: list.map((r) => r.updated_at).sort().at(-1) ?? '',
     }));
+}
+
+/** The invented totals for all time, as the page reads them (the gallery, ?backend=fake,teacher). */
+export function inventedTotals(slugs: readonly string[], now: Date): LessonTotals[] {
+  return normalizeStats(statsOf(inventedRows(slugs, now), null));
 }
 
 /** The fake "server" and the fake "phone storage" of its two sessions. Tests read and steer it. */

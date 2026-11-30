@@ -37,9 +37,9 @@ describe('welcomeSlides', () => {
     );
   });
 
-  it('ends on the promise that nothing leaves the phone', () => {
+  it('ends on the promise that the journal and the progress stay on the phone (Phase 9)', () => {
     const last = welcomeSlides(none, names)[2];
     expect(last.title).toBe('Nothing to sign up for');
-    expect(last.sentence).toBe('Open the app and begin. What you do here stays on your phone.');
+    expect(last.sentence).toBe('Open the app and begin. Your journal and your progress stay on your phone.');
   });
 });
