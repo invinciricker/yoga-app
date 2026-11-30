@@ -25,7 +25,7 @@ Two gentle kinds of notification, both off until the person says yes. **The dail
 
 The only folder that imports `expo-notifications` (a test, as for `src/backend/`). None of this exists on the web: `.web.ts` twins, and Today and You show none of it there.
 
-- **Two channels**, created at every launch before anything else: `nudge` ("Daily nudge") and `maria` ("New from {teacher}"). Both at the default importance: a sound and an icon in the status bar, never a banner over the screen. A notification that arrives while the app is open is not shown, because the person is already here. A `maria` one makes the app refresh its content.
+- **Two channels**: `nudge` ("Daily nudge"), created at every launch before anything else, and `maria` ("New from {teacher}"), which exists only while news is switched on: switching off deletes it, so nothing more from Maria shows on this phone, even before the database knows. Both at the default importance: a sound and an icon in the status bar, never a banner over the screen. A notification that arrives while the app is open is not shown, because the person is already here. A `maria` one makes the app refresh its content.
 - **Asking.** Only when the person says yes (section 2), never at launch. Channels first, then the system question (Android 13 and later). Refused: the switch stays off, and You shows "Notifications are off for this app in your phone's settings." with a quiet "Open settings" (`Linking.openSettings()`). When the system will no longer ask, turning a switch on leads to that line too.
 - **What is kept** (`ywm:notify:v1`): whether the person has answered on Today; the nudge on or off and its time (19:00 at first); news on or off, the token last registered, and whether a registration is owed.
 
@@ -68,7 +68,8 @@ The only folder that imports `expo-notifications` (a test, as for `src/backend/`
 
 A Node script in TypeScript, run with `tsx`, with `@supabase/supabase-js` and the secret key, and no other library.
 
-1. **Candidates**, read from `content/` with the content build's own reader: lessons and notes (`content/journal/`) with `notify: true`, not drafts, not samples, whose `published` day is today or one of the two days before, in the time zone. Keys as in the database: `lesson/<slug>`, `journal/<slug>` (notes keep the data name). Addresses: `/lesson/<slug>`, `/notes/<slug>`. None: stop, green, without touching Supabase.
+0. **Tidy first**: on every run with the secret key, except `dry-run`, delete the switched-off tokens (`enabled = false`), whatever comes next. The privacy page promises they go within a day.
+1. **Candidates**, read from `content/` with the content build's own reader: lessons and notes (`content/journal/`) with `notify: true`, not drafts, not samples, whose `published` day is today or one of the two days before, in the time zone. Keys as in the database: `lesson/<slug>`, `journal/<slug>` (notes keep the data name). Addresses: `/lesson/<slug>`, `/notes/<slug>`. None: stop, green.
 2. **The time zone**: the repository variable `NOTIFY_TIMEZONE`, else `Africa/Nairobi`, where most of the students live (the owner, 30 Nov 2026).
 3. **Already announced**: read `sent_notifications` for the candidates' keys and drop those. None left: stop.
 4. **By day, and once a day.** Before 08:00 or from 21:00 in the time zone, or if a row of `sent_notifications` carries today's date there: stop and record nothing; a later run sends.
@@ -76,13 +77,12 @@ A Node script in TypeScript, run with `tsx`, with `@supabase/supabase-js` and th
 6. **Send** to every enabled token through `https://exp.host/--/api/v2/push/send`, 100 at a time, with `Authorization: Bearer <EXPO_TOKEN>` when that secret exists (the owner may turn on Expo's enhanced push security). Delete the tokens whose ticket says `DeviceNotRegistered`.
 7. **Record at once**: one row per candidate in `sent_notifications`, with the number of tickets that came back `ok`. If every request failed: record nothing and end red, so the next run tries again.
 8. **Receipts**: wait 15 minutes (Expo's advice), fetch the receipts (1,000 ids at most per request), delete the tokens reported `DeviceNotRegistered`. On `InvalidCredentials` or `MismatchSenderId`, end red with "Expo cannot reach Firebase for this app: check the FCM V1 key on expo.dev (docs/OWNER-SETUP.md, Before Phase 10)."
-9. **Tidy**: on every run with the secret key, except `dry-run`, delete the switched-off tokens (`enabled = false`).
-10. **Logs**: counts, and the keys of items. Never a token, never a key.
+9. **Logs**: counts, and the keys of items. Never a token, never a key.
 
 **The workflow "Notify"** runs after a successful "Pages" run on `main` (`workflow_run`), every hour at a quiet minute, and by hand with a choice `mode`:
 - `dry-run` (the default by hand): says what it would do and to how many phones, and changes nothing.
 - `send`: what the automatic runs do.
-- `test`: sends "New from {teacher}" · "This is a test. News from {teacher} will look like this." with `data.url` `/`, only to the tokens registered or switched on in the last 30 minutes (`updated_at`). It records nothing, waits one minute, and prints what the receipts say. If no token is that recent: "No phone switched 'New from {teacher}' on in the last 30 minutes. Switch it off and on in You, then run this again."
+- `test`: sends "New from {teacher}" · "This is a test. News from {teacher} will look like this." with `data.url` `/`, only to the enabled tokens registered or switched on in the last 30 minutes (`updated_at`). It records nothing, waits one minute, and prints what the receipts say. If no token is that recent: "No phone switched 'New from {teacher}' on in the last 30 minutes. Switch it off and on in You, then run this again."
 
 One run at a time (`concurrency`). The Supabase address comes from `src/config.ts`, read as "Keep Supabase awake" reads it. If `SUPABASE_SECRET_KEY` is missing or the config is empty: a notice, and green. If Supabase does not answer when there is something to send: red, with the keepalive's sentence about "Paused".
 
@@ -101,10 +101,10 @@ Replace the body of `docs/legal/privacy-policy.md` with `docs/phases/phase-10/pr
 ## Watch out for
 
 The cases most likely to go wrong for a real person. Each deserves a test.
-1. **Sending news**: never the same item twice, never at night in the time zone, never two in one day, never a draft, a sample, an item without `notify: true` or one published more than two days ago. Several items make one message. A failed send records nothing. `dry-run` and `test` record nothing. The tidy deletes only switched-off tokens.
+1. **Sending news**: never the same item twice, never at night in the time zone, never two in one day, never a draft, a sample, an item without `notify: true` or one published more than two days ago. Several items make one message. A failed send records nothing. `dry-run` and `test` record nothing. The tidy deletes only switched-off tokens, and runs even when there is nothing to announce.
 2. **The nudge**: a candle lit before the time cancels today's; a time already past today starts tomorrow; changing the time moves all seven; the clocks changing in Paris keep it at the chosen hour; Delete my data plans them again; the switch off cancels them all.
 3. **Asking**: nothing is asked at launch. Refused: the switches stay off and the settings line shows. The card's "Not now" is remembered. On Android 12 and earlier there is no question, and it just works.
-4. **Registering**: owed when offline, and sent at the next return to the foreground; never while a deletion is owed; a new token is registered again; switched off sends `p_enabled: false`; after Delete my data, registered again under a new identity if the switch is on; the web never asks for a token.
+4. **Registering**: owed when offline, and sent at the next return to the foreground; never while a deletion is owed; a new token is registered again; switched off sends `p_enabled: false` and removes the `maria` channel; after Delete my data, registered again under a new identity if the switch is on; the web never asks for a token.
 5. **Tapping**: an unknown slug, a web address or another app's address opens Home; a tap that launched the app still arrives at the lesson.
 6. **The fingerprint**: the same with and without `google-services.json` (section 0, item 6).
 
