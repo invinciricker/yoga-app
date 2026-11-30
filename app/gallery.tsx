@@ -20,7 +20,9 @@ import type { GuidedJournal, GuidedPrompt } from '../shared/content-schema';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
+import { chosenFeelings, inventedTotals, totalsView } from '@/backend';
 import { DISC_MIN } from '@/breathe/session';
+import { findLesson } from '@/content/selectors';
 import { useContent } from '@/content/store';
 import { useWeek } from '@/day/hooks';
 import { addDays, week } from '@/day/record';
@@ -66,6 +68,8 @@ import {
   Skeleton,
   TabBar,
   Text,
+  TextField,
+  TotalsCard,
   WeekCard,
   type SitStageState,
   type StageState,
@@ -248,6 +252,14 @@ function GalleryPage({ choice, onChoose }: { choice: Choice; onChoose: (c: Choic
   const [tab, setTab] = useState('home');
   const noop = () => {};
   const sample = useDays((s) => s.sample);
+  const [email, setEmail] = useState('');
+  const teacherView = totalsView(
+    inventedTotals(
+      content.lessons.map((l) => l.slug),
+      new Date(),
+    ),
+    (slug) => findLesson(content, slug)?.title,
+  );
   const weekCard = useWeek();
   const [answer, setAnswer] = useState<'gentle' | 'right' | 'much'>('right');
   const [feeling, setFeeling] = useState<string | undefined>('calmer');
@@ -611,6 +623,29 @@ function GalleryPage({ choice, onChoose }: { choice: Choice; onChoose: (c: Choic
 
       <Block label={g.search}>
         <SearchField value={query} onChangeText={setQuery} placeholder={strings.practice.search} clearLabel={strings.practice.clearSearch} />
+      </Block>
+
+      {/* Phase 9: "How lessons felt", drawn from the fake backend's invented answers. */}
+      <Block label={g.teacher}>
+        {teacherView.lessons.map(({ title, totals }) => {
+          const felt = chosenFeelings(totals).map((f) => strings.teacher.feeling(strings.done.feelings[f.feeling], f.count));
+          return (
+            <TotalsCard
+              key={totals.slug}
+              title={title}
+              gentle={totals.gentle}
+              right={totals.right}
+              much={totals.much}
+              feelings={felt.length > 0 ? strings.teacher.joined(felt) : undefined}
+            />
+          );
+        })}
+        {teacherView.unknownAnswers > 0 ? (
+          <Text variant="meta" color="text.muted">
+            {strings.teacher.unknown(teacherView.unknownAnswers)}
+          </Text>
+        ) : null}
+        <TextField kind="email" label={strings.teacher.email} value={email} onChangeText={setEmail} />
       </Block>
 
       <Block label={g.states}>

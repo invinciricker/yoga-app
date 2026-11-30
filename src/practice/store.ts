@@ -9,7 +9,7 @@ import { create } from 'zustand';
 
 import { readJson, removeKey, storageKeys, writeJson } from '@/lib/storage';
 
-import { emptyPractice, parsePractice, toggled, type Difficulty, type Feeling, type Practice } from './types';
+import { emptyPractice, parsePractice, toggled, type Difficulty, type Feeling, type Practice, type Reaction } from './types';
 
 type PracticeState = Practice & {
   /** True once the saved copy has been read (the splash screen waits for this). */
@@ -21,6 +21,12 @@ type PracticeState = Practice & {
   toggleSave: (slug: string) => boolean;
   /** Stores an answer at once. A new answer replaces the old one for that lesson. */
   answer: (slug: string, difficulty: Difficulty, feeling: Feeling | undefined) => void;
+  /**
+   * Phase 9: the answer for this lesson reached the database. Marked only if it is still the
+   * answer that was sent (the same moment and words): an answer changed meanwhile stays unsent and
+   * goes next. Always the person's own copy, even while sample progress shows.
+   */
+  markSent: (slug: string, sent: Reaction) => void;
   /** Delete my data: forgets saved lessons and answers, on the phone too. */
   clear: () => Promise<void>;
   /** Shows sample progress in memory (or, with undefined, the person's own again). */
@@ -57,6 +63,26 @@ export const usePractice = create<PracticeState>((set, get) => {
     answer: (slug, difficulty, feeling) => {
       const reaction = { difficulty, ...(feeling ? { feeling } : null), at: new Date().toISOString(), sent: false };
       change({ saved: get().saved, reactions: { ...get().reactions, [slug]: reaction } });
+    },
+
+    markSent: (slug, sent) => {
+      const mark = (p: Practice): Practice => {
+        const r = p.reactions[slug];
+        if (!r || r.sent || r.at !== sent.at || r.difficulty !== sent.difficulty || r.feeling !== sent.feeling) return p;
+        return { saved: p.saved, reactions: { ...p.reactions, [slug]: { ...r, sent: true } } };
+      };
+      if (get().sample) {
+        // The person's own answers wait aside, and are saved as they are.
+        const next = mark(own);
+        if (next !== own) {
+          own = next;
+          void writeJson(storageKeys.practice, own);
+        }
+        return;
+      }
+      const { saved, reactions } = get();
+      const next = mark({ saved, reactions });
+      if (next.reactions !== reactions) change(next);
     },
 
     clear: async () => {

@@ -145,8 +145,10 @@ export const strings = {
     },
     feelingTitle: 'And now you feel… (optional)',
     feelings: { calmer: 'Calmer', energised: 'Energised', stronger: 'Stronger', tired: 'Tired' },
-    // Phase 9 changes this line, when the answers start reaching Maria.
+    // Until Phase 9, and still on the web preview or without a backend…
     privacy: 'Your answer stays on your phone.',
+    // …and once the answers reach Maria (Phase 9): {teacher} is site.teacherFirstName.
+    privacyOnline: (teacher: string) => `${teacher} sees the totals, never who answered.`,
     close: 'Done',
     // The one hand-off to another area, once that area is built (src/day/record.ts, nextStep).
     next: { breathe: 'Three minutes of breath?', sit: 'Sit for five?', write: 'Write a line about it?' },
@@ -220,7 +222,8 @@ export const strings = {
     yours: {
       overline: 'Yours',
       title: 'Nothing to sign up for',
-      sentence: 'Open the app and begin. What you do here stays on your phone.',
+      // True with the backend on or off (Phase 9): the answers to "How did that feel?" are neither.
+      sentence: 'Open the app and begin. Your journal and your progress stay on your phone.',
     },
   },
   // The Journal: the person's own writing (docs/phases/phase-5.md). Never leaves the phone.
@@ -485,6 +488,12 @@ export const strings = {
     saved: 'Saved',
     history: 'History',
     deleteData: 'Delete my data',
+    // Phase 9: under "Delete my data" while the deletion online is owed.
+    deletionOwed: 'Your sent answers will be deleted the next time this phone is online.',
+    // Phase 9: Maria's side, at the very bottom of You (and "How lessons felt" first once signed in).
+    teacherSignIn: 'Teacher sign in',
+    teacherSignOut: 'Sign out of the teacher account',
+    howLessonsFelt: 'How lessons felt',
   },
   // You → Saved.
   saved: {
@@ -505,8 +514,45 @@ export const strings = {
     title: 'Delete my data',
     sentence:
       'This erases your candles, the lessons you finished and saved, your answers, and everything in your journal, from this phone. Your settings stay.',
+    // Phase 9, when this phone sends its answers.
+    sentenceOnline: (teacher: string) =>
+      `This erases your candles, the lessons you finished and saved, your answers, and everything in your journal, from this phone. The answers you sent are deleted from ${teacher}’s totals too. Your settings stay.`,
     delete: 'Delete',
     keep: 'Keep',
+  },
+  // Maria's side (Phase 9): her sign-in, and the totals of "How did that feel?".
+  teacher: {
+    signInTitle: 'Teacher sign in',
+    signInSentence: (teacher: string) => `For ${teacher}: see how your lessons felt. Students never need to sign in.`,
+    email: 'Email',
+    password: 'Password',
+    signIn: 'Sign in',
+    wrong: 'That email and password don’t match.',
+    offline: 'No connection. Try again when you’re online.',
+    notTeacher: 'This account is not a teacher account.',
+    // "How lessons felt".
+    overline: 'Teacher',
+    title: 'How lessons felt',
+    totalsOnly: 'Totals only. The app never knows who answered.',
+    rangeAll: 'All',
+    rangeDays: (days: number) => `${days} days`,
+    answers: (n: number) => (n === 1 ? '1 answer' : `${n} answers`),
+    // Under the bar, so the bar is never the only way to read it. Each part's words are held
+    // together (no-break spaces), so a long line breaks only between the parts.
+    counts: (gentle: number, right: number, much: number) =>
+      [`${gentle} too gentle`, `${right} just right`, `${much} too much`].map((part) => part.replace(/ /g, '\u00a0')).join(' · '),
+    // "Calmer 3 · Tired 1".
+    feeling: (word: string, n: number) => `${word} ${n}`,
+    joined: (parts: string[]) => parts.join(' · '),
+    // Read aloud for the bar, which is a picture.
+    barLabel: (gentle: number, right: number, much: number) => `${gentle} too gentle, ${right} just right, ${much} too much`,
+    unknown: (n: number) => (n === 1 ? '1 answer for a lesson no longer in the app' : `${n} answers for lessons no longer in the app`),
+    empty: 'No answers yet. They appear here when people finish a lesson and answer.',
+    emptyRange: (days: number) => `No answers in the last ${days} days.`,
+    // Offline, under the last totals seen: "Last updated yesterday, 18:40."
+    lastUpdated: (day: string, time: string) => `Last updated ${day}, ${time}.`,
+    today: 'today',
+    yesterday: 'yesterday',
   },
   // You → About.
   about: {
@@ -663,6 +709,8 @@ export const strings = {
         reduced: 'Reduce motion: the aura does not drift, and the room dims in one short fade',
       },
     },
+    // Phase 9: Maria's side.
+    teacher: 'How lessons felt: the cards, from the fake backend’s invented answers, and a field',
     // Phase 6: dots and a choice filled in from today's practice.
     phase6: {
       label: 'Journal: the week as dots, and today’s practice',

@@ -1,14 +1,17 @@
--- Yoga with Maria: the whole database, used from Phase 4.
+-- Yoga with Maria: the whole database, used from Phase 9.
 -- Written by Claude chat on 16 Nov 2026 and tested against Postgres (see docs/ARCHITECTURE.md, "Backend").
--- PROTECTED FILE (see CLAUDE.md). Never edit it: the owner has already run it on the live database.
--- A change is always a NEW migration file next to this one, listed in the pull request, and the
--- owner must run it by hand in the Supabase SQL editor.
+-- Updated by Claude chat on 30 Nov 2026, before anyone had run it: the phase numbers of version 2, and
+-- every right written out ("who may do what", at the end), because Supabase projects created since
+-- May 2026 no longer give new tables to the API by themselves.
+-- PROTECTED FILE (see CLAUDE.md). The owner runs it ONCE, in the Supabase SQL editor, before Phase 9
+-- (docs/OWNER-SETUP.md). From then on, never edit it: a change is always a NEW migration file next to
+-- this one, listed in the pull request, and the owner must run it by hand in the Supabase SQL editor.
 --
 -- What lives here, and nothing else:
 --   reactions    one row per person per lesson: how the lesson felt
---   push_tokens  where to send notifications (Phase 5)
+--   push_tokens  where to send notifications (Phase 10)
 --   teachers     who may see the totals (Maria). Rows are added by hand in the Supabase dashboard.
---   sent_notifications  which new lessons were already announced, so nobody is notified twice (Phase 5)
+--   sent_notifications  which new lessons were already announced, so nobody is notified twice (Phase 10)
 -- Lessons, tips and photos are NOT in the database: they are static files (docs/CONTENT.md).
 --
 -- People never create an account. The app signs each install in anonymously, which gives it a
@@ -125,7 +128,7 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------- push tokens (Phase 5)
+-- ---------------------------------------------------------------- push tokens (Phase 10)
 create table public.push_tokens (
   token text primary key check (char_length(token) between 20 and 200),
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -186,8 +189,9 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------- sent notifications (Phase 5)
--- Written and read only by the "notify" GitHub Action, with the secret key. The app never touches it:
+-- ---------------------------------------------------------------- sent notifications (Phase 10)
+-- Written and read only by the "notify" GitHub Action (Phase 10), with the secret key, which acts as
+-- the service_role. The app never touches it:
 -- row level security is on and there is no policy, so every request from the app is refused.
 create table public.sent_notifications (
   item_key text primary key check (item_key ~ '^(lesson|journal)/[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -204,13 +208,19 @@ create function public.ping() returns boolean
 as $$ select true; $$;
 
 -- ---------------------------------------------------------------- who may do what
--- Supabase grants a lot by default. Take it all back, then give exactly what the app needs.
--- "anon" (the key alone, nobody signed in) gets nothing at all.
+-- Projects made before May 2026 grant a lot by default; projects made since then grant nothing to new
+-- tables. Either way: take it all back, then give exactly what is needed, so every project ends up with
+-- the same rights. "anon" (the key alone, nobody signed in) gets nothing but the ping.
+grant usage on schema public to anon, authenticated, service_role;
 revoke all on table public.teachers, public.reactions, public.push_tokens, public.sent_notifications
-  from anon, authenticated;
+  from anon, authenticated, service_role;
 grant select on table public.teachers to authenticated;
 grant select, insert, update, delete on table public.reactions to authenticated;
 grant select on table public.push_tokens to authenticated;
+-- The "notify" GitHub Action (Phase 10, secret key = service_role) reads the tokens, switches off or
+-- removes the ones Expo reports as dead, and records what it announced. Nothing else.
+grant select, update, delete on table public.push_tokens to service_role;
+grant select, insert on table public.sent_notifications to service_role;
 
 revoke all on function public.is_teacher() from public, anon;
 revoke all on function public.reactions_guard() from public, anon, authenticated;

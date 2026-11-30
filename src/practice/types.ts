@@ -2,7 +2,8 @@
  * Saved lessons and the answers to "How did that feel?", kept on the phone under ywm:practice:v1.
  *
  * The words of a reaction are the same as in the database (supabase/migrations/20261116000000_init.sql),
- * because Phase 9 sends the reactions as they are. Until then `sent` stays false.
+ * because Phase 9 sends the reactions as they are. `sent` turns true once an answer reached the database
+ * (src/backend/answers.ts); a new answer for the same lesson is unsent again.
  */
 export type Difficulty = 'gentle' | 'right' | 'much';
 export type Feeling = 'calmer' | 'energised' | 'stronger' | 'tired';

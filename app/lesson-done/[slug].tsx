@@ -7,6 +7,10 @@
  *     so leaving it in any way (Done, back, closing the app) still counts. A success vibration.
  *   - One tap on an answer is a complete answer: stored at once, on the phone. Then the optional
  *     feeling chips appear (one at most; a second tap clears it). Leaving without an answer is fine.
+ *   - From Phase 9 the answer also goes to the database, without a name (src/backend/answers.ts):
+ *     3 seconds after a choice (a feeling chosen meanwhile travels with it), or when this screen
+ *     closes. Never waited for. The quiet line under the answers then says that {teacher} sees
+ *     the totals; on the web preview, or without a backend, it still says the answer stays here.
  *   - At most one hand-off to another area (nextStep), once those areas are built. From Phase 5:
  *     "Write a line about it?" opens a new free page with the "After practice" line chosen, in
  *     place of this screen (back then leads to the lesson). From Phase 7: "Three minutes of
@@ -21,6 +25,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { SIT_TIMER } from '../../shared/content-schema';
 
+import { sendNow, sendSoon, useOnline } from '@/backend';
 import { DEFAULT_LENGTH } from '@/breathe/session';
 import { breatheNow } from '@/breathe/words';
 import { slugsForStaticPages } from '@/content/load';
@@ -65,7 +70,11 @@ function LessonDone() {
   const status = useContent((s) => s.status);
   const entries = useDays((s) => s.entries);
   const available = useAreas();
+  const { sendsAnswers } = useOnline();
   useDarkTop(true);
+
+  // When this screen closes (Done, a hand-off, back), what was waiting for the 3 seconds goes now.
+  useEffect(() => () => sendNow(), []);
 
   // One name per opening of this screen: the record ignores a second write under the same name.
   const [opening] = useState(() => `${Date.now()}-${Math.random()}`);
@@ -110,6 +119,7 @@ function LessonDone() {
     tick(); // a light tick in the hand
     setDifficulty(d);
     usePractice.getState().answer(lesson.slug, d, feeling);
+    sendSoon();
   };
   const feel = (f: Feeling) => {
     if (!difficulty) return;
@@ -117,6 +127,7 @@ function LessonDone() {
     const chosen = feeling === f ? undefined : f; // a second tap clears it
     setFeeling(chosen);
     usePractice.getState().answer(lesson.slug, difficulty, chosen);
+    sendSoon(); // the 3 seconds start again: the feeling travels with the answer
   };
 
   return (
@@ -126,7 +137,7 @@ function LessonDone() {
       footer={
         <>
           <Text variant="meta" color="text.muted" center style={styles.privacy}>
-            {strings.done.privacy}
+            {sendsAnswers ? strings.done.privacyOnline(content.site.teacherFirstName) : strings.done.privacy}
           </Text>
           {next ? (
             <Button kind="quiet" label={strings.done.next[next]} onPress={handOff} />

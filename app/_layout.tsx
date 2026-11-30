@@ -8,6 +8,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo, type ReactNode } from 'react';
 
+import { BackendLife, useBackend, useTeacher } from '@/backend';
 import { useContent } from '@/content/store';
 import { useBreathe } from '@/breathe/settings';
 import { useDays } from '@/day/store';
@@ -90,7 +91,11 @@ export default function RootLayout() {
   const journalStarted = useJournal((s) => s.started);
   const breatheStarted = useBreathe((s) => s.started);
   const sitStarted = useSit((s) => s.started);
-  const progressStarted = daysStarted && practiceStarted && journalStarted && breatheStarted && sitStarted;
+  // Phase 9: what the backend remembers (a deletion owed) and whether this phone is a teacher's.
+  const backendStarted = useBackend((s) => s.started);
+  const teacherStarted = useTeacher((s) => s.started);
+  const progressStarted =
+    daysStarted && practiceStarted && journalStarted && breatheStarted && sitStarted && backendStarted && teacherStarted;
   const ready = fontsReady && contentStarted && prefsStarted && progressStarted;
 
   // Once, when the app opens: read the preferences, the person's progress and their journal; show
@@ -102,6 +107,8 @@ export default function RootLayout() {
     void useJournal.getState().start();
     void useBreathe.getState().start();
     void useSit.getState().start();
+    void useBackend.getState().start();
+    void useTeacher.getState().start();
     void useContent.getState().start();
   }, []);
 
@@ -121,6 +128,8 @@ export default function RootLayout() {
     <ThemeProvider>
       <ThemedStatusBar />
       <SampleFromAddress />
+      {/* Phase 9: sends the answers waiting and finishes a deletion owed, at launch and on return. */}
+      <BackendLife />
       <Screens />
     </ThemeProvider>
   );

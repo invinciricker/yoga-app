@@ -26,6 +26,20 @@ export const CONTENT_URL = CONTENT_BASE + CONTENT_FILE;
 export const CONTENT_TIMEOUT_MS = 6000;
 
 /**
+ * The small Supabase database where the answers to "How did that feel?" go, without a name, and
+ * where Maria reads their totals (Phase 9, src/backend/). Both values are PUBLIC BY DESIGN: the
+ * address and the "publishable" key are inside every installed app, and the database's own rules
+ * (supabase/migrations/) decide what anyone may do with them.
+ *
+ * NEVER put a secret key here ("sb_secret_…"), an old-style key (a long token starting with "eyJ"),
+ * or the database password: src/backend/config.test.ts fails if this file ever holds one.
+ *
+ * Both empty: every online feature is hidden and the app behaves exactly as before Phase 9.
+ */
+export const SUPABASE_URL: string = 'https://dcmtloxhhlfddjigaemt.supabase.co';
+export const SUPABASE_PUBLISHABLE_KEY: string = 'sb_publishable_Bn5x-m0ZbtC7sIL0896hEQ_K440rZBp';
+
+/**
  * Which areas are built. A tab whose area is false is hidden in the public app; the preview app
  * shows a quiet placeholder instead ("This room is being built."). Each later phase turns its area
  * to true: Breathe in Phase 7, Meditate in Phase 8, Journal in Phase 5.

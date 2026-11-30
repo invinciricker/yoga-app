@@ -44,6 +44,8 @@ export { size } from './sizes';
 export { Skeleton } from './Skeleton';
 export { TabBar, type TabItem } from './TabBar';
 export { Text } from './Text';
+export { TextField } from './TextField';
+export { TotalsCard } from './TotalsCard';
 export { canPlay, youTubeUrl, type SeekRequest } from './video';
 export { VideoPlayer } from './VideoPlayer';
 export { WeekCard, weekTitle } from './WeekCard';

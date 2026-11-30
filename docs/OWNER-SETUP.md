@@ -25,21 +25,32 @@ Keep one private note (a password manager, or a note on your phone, **not** a fi
 
 Nothing to set up. But Maria's page shows sample text until her real details are in: send them with the "adding content" message in `docs/PLAN.md`.
 
-## Before Phase 4: Supabase
+## Before Phase 9: Supabase
 
-1. Create an account at supabase.com (free; GitHub sign-in is fine) → New project → name `yoga-app` → choose a strong database password (keep it in your note) → Region: the one closest to Maria's students → Create. Wait a minute or two.
-2. **Allow anonymous sign-ins.** Authentication → Sign In / Providers (or "Settings" inside Authentication) → switch on **Allow anonymous sign-ins** → Save. Leave "Allow new users to sign up" **on**: switching it off also blocks the anonymous sign-ins the app relies on. It is harmless: an account that is not in the teachers list can do nothing more than an anonymous one.
-3. **Create the tables.** SQL Editor → New query → open the file `supabase/migrations/20261116000000_init.sql` on GitHub, press "Raw", copy everything, paste it → Run. It should say "Success. No rows returned".
-4. **Create Maria's sign-in.** Authentication → Users → Add user → Create new user → her email, a password you choose together, tick "Auto confirm user" → Create.
-5. **Make her the teacher.** SQL Editor → New query → paste this with her email, then Run:
+Rewritten by Claude chat on 30 Nov 2026 for the Supabase of that day, and done that morning with Claude in the owner's Chrome (project `yoga-app`, address `https://dcmtloxhhlfddjigaemt.supabase.co`). Kept here in case it must be done again. About 15 minutes, easier on a computer. Free plan: never enter a card.
+
+1. **Account.** supabase.com → **Start your project** → **Continue with GitHub** (your `invinciricker` account) → accept.
+2. **Project.** **New project**. If it asks for an organization first: name it `Yoga with Maria`, plan **Free**. Then:
+   - Project name: `yoga-app`.
+   - Database password: **Generate a password**, then copy it into your private note. The app never needs it, but you cannot see it again.
+   - Region: the form shows the general region "Europe". Click **Need a specific region?** and choose **West EU (Paris)** (the general "Europe" may put the data in London or Zurich, outside the EU). If Paris is missing, choose **Central EU (Frankfurt)**.
+   - Data access: keep **Enable Data API** ticked. Leave **Grant API access to new tables automatically** and **Enable RLS on new tables automatically** unticked: the database file gives every right itself and switches the row rules on itself.
+   - **Create new project**. Wait about two minutes, until the project page is ready.
+3. **Let the app give itself a random number.** **Authentication** → **Sign In / Providers** → switch on **Allow anonymous sign-ins** → **Save**. Leave **Allow new users to sign up** on: switching it off also blocks the anonymous sign-ins. It is harmless: an account that is not in the teachers list can do no more than an anonymous one.
+4. **Keep internet addresses out of the database.** **Authentication** → **Audit Logs**: **Write audit logs to the database** must be **off**. It is off on a new project (30 Nov 2026); if it is on, switch it off → **Save changes**. (The privacy page promises that addresses are only kept in Supabase's short-lived logs.)
+5. **Create the tables.** **SQL Editor** → **New query**. In another tab, open the file `supabase/migrations/20261116000000_init.sql` on GitHub, press **Raw**, select everything, copy. Paste it in the query → **Run**. Supabase warns "Potential issue detected: this query includes destructive operations", because the file takes default rights back before giving the right ones: click **Run query** (on a new project it only creates things). It should then say "Success. No rows returned". If it says something "already exists", stop and tell Claude.
+6. **A teacher sign-in for you**, to test. **Authentication** → **Users** → **Add user** → **Create new user** → your email, a password (keep it in your note), leave **Auto confirm user?** ticked → **Create user**.
+7. **Make it a teacher.** **SQL Editor** → **New query** → paste this line, with your email between the quotes → **Run**:
    ```sql
-   insert into public.teachers (user_id) select id from auth.users where email = 'maria@example.com';
+   insert into public.teachers (user_id) select id from auth.users where email = 'you@example.com';
    ```
-   It should say one row was added. To also see the totals yourself, repeat steps 4 and 5 with your own email.
-6. **Copy two public values.** Project Settings → API (or "API Keys" / "Data API"): the **Project URL** (`https://xxxx.supabase.co`) and the **publishable** key (older projects call it the `anon` key). These two are safe to share and go into the app. **Never** copy the "secret" (or `service_role`) key anywhere except step 3 of Phase 5.
-7. Start the Phase 4 session with both values.
+   It should say that 1 row was affected. If it says 0, the email does not match the one in step 6 exactly.
+8. **Copy two public values.** Press **Connect** at the top of the project page (or **Project Settings**): copy the **Project URL** (`https://….supabase.co`) and the **publishable** key (`sb_publishable_…`; under **Project Settings → API Keys**). These two are public by design and go into the app. Never paste a **secret** key (`sb_secret_…`) or the database password into a chat or the repository.
+9. Start the Phase 9 session with both values, as `docs/PLAN.md` shows.
 
-## Before Phase 5: the final name, then Firebase
+**For Maria**, whenever she is ready: steps 6 and 7 again, with her email and a password you give her privately. If she ever forgets it: **Authentication** → **Users** → her line → delete the user, then steps 6 and 7 again with a new password.
+
+## Before Phase 10: the final name, then Firebase
 
 1. **Decide the app's name and package name** (`docs/PLAN.md`, "Decisions waiting"). After this step they are fixed.
 2. **Firebase.** console.firebase.google.com → use an existing project or Add project → name `yoga-app` → Google Analytics: **off**.
@@ -50,12 +61,12 @@ Nothing to set up. But Maria's page shows sample text until her real details are
 7. **Two values for GitHub.** `yoga-app` → Settings → Secrets and variables → Actions:
    - Secrets → New repository secret → `SUPABASE_SECRET_KEY` → the **secret** key from Supabase (Project Settings → API keys).
    - Variables tab → New repository variable → `NOTIFY_TIMEZONE` → for example `Europe/Paris` (the zone where most of the students live).
-8. Start the Phase 5 session with the final name and package.
+8. Start the Phase 10 session with the final name and package.
 
-## Before Phase 6: Google Play
+## Before Phase 11: Google Play
 
 Everything is in `docs/PLAY-STORE.md`.
 
 ## If a key leaks
 
-A key pasted in a chat, a screenshot or a commit is burnt. Replace it: Expo → Access tokens → revoke and create a new one, then update the GitHub secret. Supabase → API keys → roll the secret key, then update the GitHub secret. The publishable key and the project address are public by design and need no care.
+A key pasted in a chat, a screenshot or a commit is burnt. Replace it: Expo → Access tokens → revoke and create a new one, then update the GitHub secret. Supabase → Project Settings → API Keys → create a new secret key, put it in the GitHub secret, then delete the old one. The publishable key and the project address are public by design and need no care.

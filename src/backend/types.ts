@@ -1,0 +1,52 @@
+/**
+ * The words the backend speaks, shared by the real one (supabase.ts) and the fake one (fake.ts).
+ *
+ * A "driver" is the thin layer that talks to the database. Everything that decides WHAT to send
+ * and WHEN (identity.ts, answers.ts, deletion.ts, teacher.ts) sits above it and is the same for
+ * the real database and the fake, so the tests of those rules run on the fake.
+ */
+import type { Difficulty, Feeling } from '@/practice/types';
+
+/**
+ * How a request ended.
+ *   ok        done
+ *   offline   no answer in time: no network, a timeout (10 seconds), the database asleep or busy,
+ *             a session that needs refreshing. Try again later, quietly.
+ *   refused   the database's rules said no (a Postgres error, such as the 300-answer cap). Never
+ *             retried, so nothing loops.
+ */
+export type Outcome = 'ok' | 'offline' | 'refused';
+
+/** One answer, as the table "reactions" takes it. The database fills user_id from the session. */
+export type ReactionRow = { lesson_slug: string; difficulty: Difficulty; feeling: Feeling | null };
+
+/** What a teacher's sign-in came to, before asking whether the account is a teacher. */
+export type SignInOutcome = 'ok' | 'wrong' | 'offline';
+
+/** Maria's totals, as the database gave them (read leniently by totals.ts), or why not. */
+export type StatsOutcome = { ok: true; rows: unknown } | { ok: false; why: 'offline' | 'teachersOnly' };
+
+export type Driver = {
+  /** The anonymous identity of this install: the person's own answers. Never on the web preview. */
+  student: {
+    /** True when a student session is kept on this phone (read from storage: no network). */
+    stored: () => Promise<boolean>;
+    /** Is there a usable session? "offline" when one is kept but cannot be refreshed now. */
+    session: () => Promise<'yes' | 'no' | 'offline'>;
+    signInAnonymously: () => Promise<Outcome>;
+    upsertReaction: (row: ReactionRow) => Promise<Outcome>;
+    /** rpc('delete_my_data'): every answer this identity sent. */
+    deleteMyData: () => Promise<Outcome>;
+    /** Forgets the session on this phone (never needs the network). */
+    signOut: () => Promise<void>;
+  };
+  /** Maria's sign-in, kept apart from the student's. */
+  teacher: {
+    signIn: (email: string, password: string) => Promise<SignInOutcome>;
+    /** rpc('is_teacher'). */
+    isTeacher: () => Promise<boolean | 'offline'>;
+    /** rpc('reaction_stats', { since }), `null` for all time. */
+    stats: (since: string | null) => Promise<StatsOutcome>;
+    signOut: () => Promise<void>;
+  };
+};

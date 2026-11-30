@@ -34,6 +34,13 @@ export const storageKeys = {
   breathe: 'ywm:breathe:v1',
   /** Meditate's settings: { minutes, halfway, vibration } (Phase 8). Kept by "Delete my data". */
   sit: 'ywm:sit:v1',
+  /**
+   * Phase 9 (src/backend/): { answersSince, deletionOwed }. Kept by "Delete my data", which may
+   * itself set deletionOwed. The two Supabase sessions have their own keys (src/backend/supabase.ts).
+   */
+  backend: 'ywm:backend:v1',
+  /** Phase 9: whether this phone is signed in as a teacher, and the last totals seen and when. */
+  teacher: 'ywm:teacher:v1',
 } as const;
 
 /** Reads and parses a saved value. Returns undefined when there is none or it cannot be read. */

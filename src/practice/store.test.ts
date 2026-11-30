@@ -72,3 +72,33 @@ it('shows sample progress in memory only, and gives the person’s own back', ()
   usePractice.getState().showSample(undefined);
   expect(usePractice.getState()).toMatchObject({ sample: false, saved: ['own'] });
 });
+
+describe('markSent (Phase 9)', () => {
+  it('marks the answer that was sent, and saves it', () => {
+    usePractice.getState().answer('a', 'right', 'calmer');
+    usePractice.getState().markSent('a', usePractice.getState().reactions.a);
+    expect(usePractice.getState().reactions.a).toMatchObject({ sent: true, feeling: 'calmer' });
+    expect(write).toHaveBeenLastCalledWith('ywm:practice:v1', { saved: [], reactions: { a: expect.objectContaining({ sent: true }) } });
+  });
+
+  it('leaves an answer that changed meanwhile unsent', () => {
+    usePractice.setState({ reactions: { a: { difficulty: 'right', at: '2026-11-30T10:00:00.000Z', sent: false } } });
+    usePractice.getState().markSent('a', { difficulty: 'right', at: '2026-11-30T09:00:00.000Z', sent: false });
+    expect(usePractice.getState().reactions.a.sent).toBe(false);
+    // Changed within the same millisecond: the words differ, so it is not the answer that was sent.
+    usePractice.getState().markSent('a', { difficulty: 'right', feeling: 'tired', at: '2026-11-30T10:00:00.000Z', sent: false });
+    expect(usePractice.getState().reactions.a.sent).toBe(false);
+    usePractice.getState().markSent('gone', { difficulty: 'right', at: '2026-11-30T09:00:00.000Z', sent: false }); // no such answer
+    expect(Object.keys(usePractice.getState().reactions)).toEqual(['a']);
+  });
+
+  it('marks the person’s own copy while sample progress shows, never the sample', () => {
+    usePractice.setState({ reactions: { a: { difficulty: 'right', at: '2026-11-30T10:00:00.000Z', sent: false } } });
+    usePractice.getState().showSample({ saved: [], reactions: { a: { difficulty: 'much', at: '2026-11-30T10:00:00.000Z', sent: false } } });
+    usePractice.getState().markSent('a', { difficulty: 'right', at: '2026-11-30T10:00:00.000Z', sent: false });
+    expect(usePractice.getState().reactions.a).toMatchObject({ difficulty: 'much', sent: false });
+    expect(write).toHaveBeenLastCalledWith('ywm:practice:v1', { saved: [], reactions: { a: expect.objectContaining({ difficulty: 'right', sent: true }) } });
+    usePractice.getState().showSample(undefined);
+    expect(usePractice.getState().reactions.a).toMatchObject({ difficulty: 'right', sent: true });
+  });
+});

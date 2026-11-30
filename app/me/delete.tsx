@@ -4,11 +4,18 @@
  * from this phone: the keys ywm:days:v1, ywm:practice:v1 and every ywm:journal:v1:… key, nothing
  * else. The settings stay. Then back to Home, where every screen shows its empty state at once,
  * without a restart.
+ *
+ * Phase 9: when this phone sends its answers, the sentence also says that the answers sent are
+ * deleted from the teacher's totals, and after the phone is cleared, the database is asked to
+ * delete them in the background (src/backend/deletion.ts): at once when online, otherwise owed and
+ * finished later. The teacher sign-in, if any, stays.
  */
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
+import { deleteOnline, useOnline } from '@/backend';
+import { useContent } from '@/content/store';
 import { useDays } from '@/day/store';
 import { useJournal } from '@/journal/store';
 import { tick } from '@/lib/haptics';
@@ -21,6 +28,8 @@ import { Arrive, Button, IconButton, Screen, Text } from '@/ui';
 export default function DeleteDataScreen() {
   const router = useRouter();
   const back = useBack(routes.me);
+  const { sendsAnswers } = useOnline();
+  const teacher = useContent((s) => s.content.site.teacherFirstName);
 
   const erase = () => {
     tick(); // a light tick in the hand
@@ -28,6 +37,8 @@ export default function DeleteDataScreen() {
     void useDays.getState().clear();
     void usePractice.getState().clear();
     void useJournal.getState().clear();
+    // Then, in the background, the answers this phone sent (now, or owed until it is online).
+    void deleteOnline();
     if (router.canDismiss()) router.dismissAll();
     router.navigate(routes.home);
   };
@@ -40,7 +51,7 @@ export default function DeleteDataScreen() {
           {strings.deleteData.title}
         </Text>
         <Text variant="bodyLarge" color="text.secondary">
-          {strings.deleteData.sentence}
+          {sendsAnswers ? strings.deleteData.sentenceOnline(teacher) : strings.deleteData.sentence}
         </Text>
       </Arrive>
 

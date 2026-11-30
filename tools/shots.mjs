@@ -24,7 +24,9 @@
 //                                                                     → <name>-demo.jpg
 //   :tap=<name>        press the button with that name first ("8 out of 10"), as a person would
 //   :type=<n>=<words>  type the words into the n-th field of the page (0 is the first)
-//   :as=<name>         the picture's name (an address with ?a=b makes a long one)
+//                      Taps and typing happen in the order they are written (Phase 9: type an
+//                      email and a password, then tap "Sign in").
+//   :as=<name>        the picture's name (an address with ?a=b makes a long one)
 //   :at=<HH>h<MM>      the phone's clock shows that time of day, today (Phase 7: "For this morning")
 //   :before=<route>    open that page first, in the same browser profile, so what it saves is there
 //                      (Phase 7: a closing screen first, so the day shows a breath done)
@@ -109,10 +111,11 @@ const browser = await puppeteer.launch({
 try {
   for (const arg of routes) {
     const [route, ...options] = arg.split(':');
-    const taps = options.filter((o) => o.startsWith('tap=')).map((o) => o.slice(4));
-    const typing = options
-      .filter((o) => o.startsWith('type='))
+    // What a person does on the page, in the order written.
+    const actions = options
+      .filter((o) => o.startsWith('tap=') || o.startsWith('type='))
       .map((o) => {
+        if (o.startsWith('tap=')) return { tap: o.slice(4) };
         const [, n, ...words] = o.split('=');
         return { n: Number(n), words: words.join('=') };
       });
@@ -217,16 +220,15 @@ try {
       await page.click('[aria-label="Next"]');
       await new Promise((r) => setTimeout(r, 900)); // let the slide finish
     }
-    for (const label of taps) {
-      await page.click(`[aria-label="${label}"]`);
+    for (const action of actions) {
+      if ('tap' in action) await page.click(`[aria-label="${action.tap}"]`);
+      else {
+        const fields = await page.$$('textarea, input');
+        await fields[action.n].type(action.words);
+      }
       await new Promise((r) => setTimeout(r, 400));
     }
-    for (const { n, words } of typing) {
-      const fields = await page.$$('textarea, input');
-      await fields[n].type(words);
-      await new Promise((r) => setTimeout(r, 400));
-    }
-    if (taps.length > 0 || typing.length > 0) {
+    if (actions.length > 0) {
       // Back to the top, as the page first looked, and no field left focused.
       await page.evaluate(() => {
         document.activeElement?.blur();

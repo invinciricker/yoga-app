@@ -1,0 +1,48 @@
+# KEEP SUPABASE AWAKE
+# When it runs: on Mondays and Thursdays early in the morning (06:17, UTC), and by hand
+#   (Actions → Keep Supabase awake → Run workflow → Run workflow).
+# What it does: asks the small Supabase database one harmless question ("ping"), so the free project
+#   is never paused for having too little activity. It uses only the public address and publishable
+#   key written in src/config.ts: no secret is needed. It reveals nothing and changes nothing.
+# A red cross means: Supabase did not answer. Open supabase.com/dashboard: if the project says
+#   Paused, press Resume, then run this workflow again by hand.
+# GitHub switches scheduled workflows off after 60 days without any change to the repository (it
+#   sends an email first): Actions → Keep Supabase awake → Enable workflow.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '17 6 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: src/config.ts
+          sparse-checkout-cone-mode: false
+      - name: Ask the database "ping"
+        run: |
+          # The two public values, as written in src/config.ts.
+          url=$(sed -n "s/^export const SUPABASE_URL\(: string\)\{0,1\} = '\([^']*\)';.*/\2/p" src/config.ts)
+          key=$(sed -n "s/^export const SUPABASE_PUBLISHABLE_KEY\(: string\)\{0,1\} = '\([^']*\)';.*/\2/p" src/config.ts)
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "::notice::Supabase is not set up yet"
+            exit 0
+          fi
+          # The new keys are not tokens: the key goes in the apikey header only, never in Authorization.
+          answer=$(curl --silent --show-error --max-time 30 --request POST "$url/rest/v1/rpc/ping" \
+            --header "apikey: $key" --header "Content-Type: application/json" --data '{}' || true)
+          if [ "$answer" = "true" ]; then
+            echo "Supabase answered: true. It stays awake."
+            exit 0
+          fi
+          echo "The answer was: $answer"
+          echo "::error::Supabase did not answer. Open supabase.com/dashboard: if the project says Paused, press Resume, then run this workflow again."
+          exit 1

@@ -1,12 +1,11 @@
 ---
 # Rewritten by Claude chat on 17 Nov 2026 to say what the app does after Phases 3 and 4, and nothing more.
+# 30 Nov 2026 (Phase 9): the answers to "How did that feel?" reach Maria's totals.
 # The app (You → Privacy) and the website (privacy.html) are both made from this file at build time.
 # Placeholders in braces are filled from content/site.yaml: {appName}, {teacher}, {publisher}, {contactEmail}.
 # {updated} is the date below, written out ("17 November 2026"). Change it whenever the text changes.
-# Later phases add their own paragraph when they start sending something:
-#   Phase 9 (the answer to "How did that feel?" goes to Maria's totals), Phase 10 (notifications).
-#   Phase 5 adds the journal to "What stays on your phone".
-updated: 2026-11-29
+# Later phases add their own paragraph when they start sending something: Phase 10 (notifications).
+updated: 2026-11-30
 ---
 
 # Privacy
@@ -21,9 +20,21 @@ You never sign up. The app does not ask for your name, your email address or you
 
 ## What stays on your phone
 
-What you do in the app stays on your phone: the lessons, breathing exercises and sittings you finished, your candles, your saved lessons, your answers to "How did that feel?", everything you write in the Journal, and your settings. None of it is sent anywhere. **You → Delete my data** erases it, and so does uninstalling the app.
+What you do in the app stays on your phone: the lessons, breathing exercises and sittings you finished, your candles, your saved lessons, everything you write in the Journal, and your settings. None of it is sent anywhere. **You → Delete my data** erases it, and so does uninstalling the app.
+
+The one thing that can leave your phone is your answer to "How did that feel?", if you give one. The next part explains it.
 
 If backup is switched on in your phone's settings, Android may include this app's data in your phone's own backup to your Google account. That backup is yours: we cannot see it.
+
+## Your answers to "How did that feel?"
+
+After a lesson, you can tell {teacher} in one tap how it felt. Answering is up to you. When you answer, the app sends its small database which lesson it was, your answer (too gentle, just right or too much) and the feeling you chose, if you chose one; the database notes when it arrived. In place of your name it sends a random number, made by the app the first time you answer and kept on your phone. That number is not linked to your name, your email address, your phone number or any account. If you answer the same lesson again, the new answer replaces the old one.
+
+{teacher} signs in to read the totals for each lesson. She never sees who answered. The publisher, who looks after the database, can also see each answer with its random number and its time, and uses them only to run the app. Nobody else sees them, and they are never sold or used for advertising.
+
+The database is run for us by Supabase, on servers in the European Union, under [Supabase's privacy policy](https://supabase.com/privacy). Like any server, it receives your phone's internet address with each request. Supabase keeps it in its own logs for a short time, and it is never stored with your answers.
+
+**You → Delete my data** also deletes every answer this phone sent. Without a connection, the app finishes the job the next time it is online. If you uninstall the app without deleting first, your answers stay in the totals with nothing to tie them to you: the random number was only on your phone, so we cannot find them to delete them. Answers are kept until you delete them, or until the app closes down.
 
 ## Your journal
 

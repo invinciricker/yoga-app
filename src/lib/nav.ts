@@ -21,6 +21,12 @@ export const routes = {
   saved: '/me/saved' as Href,
   history: '/me/history' as Href,
   deleteData: '/me/delete' as Href,
+  /**
+   * Maria's side (Phase 9): her sign-in, and "How lessons felt". Never under /me/teacher/: these
+   * work in the web preview too, where Maria may open them directly.
+   */
+  teacherSignIn: '/teacher/sign-in' as Href,
+  teacher: '/teacher' as Href,
   /** The three screens of the first launch. */
   welcome: '/welcome' as Href,
   gallery: '/gallery' as Href,

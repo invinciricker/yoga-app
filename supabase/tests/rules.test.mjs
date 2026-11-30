@@ -1,15 +1,21 @@
 // Checks the database rules without a Supabase project.
 // It runs the migration on a real Postgres engine (PGlite, from npm) with a small stand-in for
-// Supabase's auth schema, then tries what a student, a stranger and Maria could try.
-// Run: npm i -D @electric-sql/pglite && node supabase/tests/rules.test.mjs
-// Written by Claude chat. If you add a migration, load it here too and add its checks.
+// Supabase's auth schema, then tries what a student, a stranger, Maria and the notify Action could try.
+// It runs everything twice: once with the default rights of projects made before May 2026 (Supabase
+// gave every new table to anon, authenticated and service_role), once with those of projects made
+// since (new tables are given to nobody). The migration must end up with the same rules in both.
+// Run: npm run check:db
+// Written by Claude chat (16 Nov 2026; both kinds of project since 30 Nov 2026). If you add a
+// migration, load it here too and add its checks.
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'fs';
 
-const db = new PGlite();
 const sql = fs.readFileSync(new URL('../migrations/20261116000000_init.sql', import.meta.url), 'utf8');
 let pass = 0, fail = 0;
-const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); };
+
+async function run(mode) {
+const db = new PGlite();
+const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log((cond ? 'PASS ' : 'FAIL ') + `[${mode}] ` + name + (extra ? '  ' + extra : '')); };
 const as = async (role, uid, fn) => {
   await db.exec(`set role ${role}; select set_config('request.jwt.claim.sub', '${uid ?? ''}', false);`);
   try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false);`); }
@@ -22,11 +28,19 @@ await db.exec(`
   create table auth.users (id uuid primary key);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated, service_role;
-  grant usage on schema public to anon, authenticated, service_role;
-  -- what Supabase does by default, so the migration's revokes are really tested:
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `);
+if (mode === 'before May 2026') {
+  await db.exec(`
+    grant usage on schema public to anon, authenticated, service_role;
+    -- what Supabase did by default, so the migration's revokes are really tested:
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+    alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  `);
+} else {
+  // Since May 2026 new tables are given to nobody. Nothing is granted here, not even the schema:
+  // the migration must give every right it needs by itself.
+  await db.exec(`revoke all on schema public from public;`);
+}
 await db.exec(sql);
 ok('migration applies', true);
 
@@ -89,12 +103,22 @@ ok('anon cannot register a token', !!(await fails(() => as('anon', null, () => d
 ok('bad platform refused', !!(await fails(() => as('authenticated', A, () => db.query(`select public.register_push_token($1, 'windows', true)`, [T])))));
 r = await as('service_role', null, () => db.query(`select count(*)::int as n from public.push_tokens where enabled`));
 ok('service role (the GitHub Action) reads all tokens', r.rows[0].n === 5);
+ok('app cannot write sent_notifications', !!(await fails(() => as('authenticated', A, () => db.query(`insert into public.sent_notifications (item_key) values ('lesson/a-lesson')`)))));
 
 // sent_notifications: the app can never touch it, the GitHub Action (service role) can
 ok('app cannot read sent_notifications', !!(await fails(() => as('authenticated', A, () => db.query(`select * from public.sent_notifications`)))));
 await as('service_role', null, () => db.query(`insert into public.sent_notifications (item_key, recipients) values ('lesson/evening-wind-down', 5)`));
 ok('a lesson is announced only once', !!(await fails(() => as('service_role', null, () => db.query(`insert into public.sent_notifications (item_key) values ('lesson/evening-wind-down')`)))));
 ok('bad notification key refused', !!(await fails(() => as('service_role', null, () => db.query(`insert into public.sent_notifications (item_key) values ('whatever')`)))));
+
+// the notify Action (service role) may switch off or remove a dead token, and nothing more
+const dead = (await db.query(`select token from public.push_tokens order by updated_at limit 1`)).rows[0].token;
+r = await as('service_role', null, () => db.query(`update public.push_tokens set enabled = false where token = $1 returning token`, [dead]));
+ok('service role can switch off a dead token', r.rows.length === 1);
+r = await as('service_role', null, () => db.query(`delete from public.push_tokens where token = $1 returning token`, [dead]));
+ok('service role can remove a dead token', r.rows.length === 1);
+ok('service role cannot read the reactions', !!(await fails(() => as('service_role', null, () => db.query(`select * from public.reactions`)))));
+ok('service role cannot change who is a teacher', !!(await fails(() => as('service_role', null, () => db.query(`insert into public.teachers (user_id) values ('${A}')`)))));
 
 // keepalive
 r = await as('anon', null, () => db.query(`select public.ping() as p`));
@@ -104,9 +128,16 @@ ok('anyone can ping (keepalive)', r.rows[0].p === true);
 await as('authenticated', B, () => db.query(`select public.delete_my_data()`));
 r = await db.query(`select (select count(*) from public.reactions where user_id = '${B}')::int as a, (select count(*) from public.push_tokens where user_id = '${B}')::int as b, (select count(*) from public.reactions where user_id = '${A}')::int as c`);
 ok("delete_my_data removes B's rows only", r.rows[0].a === 0 && r.rows[0].b === 0 && r.rows[0].c === 300, JSON.stringify(r.rows[0]));
+ok('anon cannot call delete_my_data', !!(await fails(() => as('anon', null, () => db.query(`select public.delete_my_data()`)))));
 await db.exec(`delete from auth.users where id = '${A}'`);
 r = await db.query(`select count(*)::int as n from public.reactions`);
 ok('deleting the auth user cascades', r.rows[0].n === 0);
+
+await db.close();
+}
+
+await run('before May 2026');
+await run('since May 2026');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

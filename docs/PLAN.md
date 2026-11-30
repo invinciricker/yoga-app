@@ -43,7 +43,14 @@ and open one pull request. I am a beginner: tell me exactly what to click.
 ```
 
 Some phases need values only you have. Add them under the first line when the brief asks:
-- Supabase project address and publishable key (Phase 9).
+- Supabase project address and publishable key (Phase 9). For example:
+  ```
+  Read CLAUDE.md, then build Phase 9 as docs/phases/phase-9.md says.
+  Supabase address: https://abcdefghijklmnopqrst.supabase.co
+  Supabase publishable key: sb_publishable_...
+  Work on a branch, run the checks, look at your own screens before asking me to,
+  and open one pull request. I am a beginner: tell me exactly what to click.
+  ```
 - Final app name and package name (before Phase 10, or before the first upload to Google in Phase 11, whichever comes first).
 
 **Adding content** (any time after Phase 1):
@@ -91,6 +98,7 @@ After version 1: `docs/phases/later.md`.
 - **19 Nov 2026** · Phases 5 and 6 briefed: the Journal (free pages and Gratitude, then Habit and Health). Both arrive over the air. See the two "Decisions (19 Nov 2026)" lists in `docs/V2.md`.
 - **20 Nov 2026** · Phase 7 briefed: Breathe, with a new build (sound). See "Decisions (20 Nov 2026)" in `docs/V2.md`.
 - **29 Nov 2026** · Phase 8 briefed: Meditate, over the air on the 0.2.0 build (a timer, and guided sittings in silence until Maria records). See "Decisions (29 Nov 2026)" in `docs/V2.md`.
+- **30 Nov 2026** · Phase 9 briefed: the answers reach Maria's totals through Supabase, over the air on the 0.2.0 build. The owner sets up Supabase first (`docs/OWNER-SETUP.md`). See "Decisions (30 Nov 2026)" in `docs/V2.md`.
 
 ## Decisions waiting for the owner
 
