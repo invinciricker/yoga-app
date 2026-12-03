@@ -6,7 +6,7 @@ Keep one private note (a password manager, or a note on your phone, **not** a fi
 
 ## Do today, whatever the phase
 
-1. **Start the Google Play developer account**: `docs/PLAY-STORE.md`, steps 1 and 2. The identity check takes days, so it should be running while the app is built.
+1. ~~Start the Google Play developer account~~: moved to Phase 13, the last one (your choice, 3 Dec 2026). When you get there, start it first: Google's identity check takes a few days.
 2. **Ask Maria** for: a portrait photo; two or three sentences about herself; her class days, times and place; how people should contact her (WhatsApp, Instagram…); and three to five lesson videos uploaded to **YouTube** as "Unlisted" or "Public", with the links.
 3. **Ask around for testers**: 12 people at least, 15 to 20 is safer, with Android phones and a Gmail address, willing to keep the app installed for two weeks. Maria's students are perfect.
 
@@ -56,20 +56,24 @@ Written 16 Nov 2026, rewritten by Claude chat on 30 Nov 2026. About 20 minutes, 
 
 The package name stays `com.yogawithmaria.app` (you decided on 30 Nov 2026), and the preview app's is `com.yogawithmaria.app.preview`. The app's visible name can still change until Phase 11.
 
-**Done on 30 Nov 2026 (steps 1 to 4)**, by Claude in the owner's Chrome: project `yoga-app` (ID `yoga-app-e9cf2`, Spark plan, free), both Android apps, and the Expo variable. The steps below are the real screens of that day (Firebase was in French).
+**Done: steps 1 to 4 on 30 Nov 2026, steps 5 and 6 on 3 Dec 2026** (Claude drove the owner's Chrome; he did the two keys himself). Step 7 is still open: do it before Phase 13's public release. On 30 Nov: project `yoga-app` (ID `yoga-app-e9cf2`, Spark plan, free), both Android apps, and the Expo variable. The steps below are the real screens of that day (Firebase was in French).
 
 0. **Two-step verification first.** Firebase refuses its console to a Google account without it ("Activer l'authentification multifacteur (MFA)"): myaccount.google.com → Security → **2-Step Verification** → turn it on with your phone number.
 1. **A Firebase project.** console.firebase.google.com, with your Google account → **Create a Firebase project** (« Créer un projet Firebase ») → name `yoga-app` (Firebase adds a suffix to the ID: ours is `yoga-app-e9cf2`) → **Continue**. Terms are asked only for a Google account's first project. Next screen, **Gemini in Firebase**: switch **off** → **Continue**. Next, **Google Analytics**: switch **off** → **Create project** → "Your Firebase project is ready" → **Continue**. Firebase is only Android's pipe for notifications here: the app uses nothing else of it.
 2. **Two Android apps in it.** On the project's page: **Add app** (« Ajouter une application ») → **Android** → Android package name `com.yogawithmaria.app.preview`, nickname `Yoga (preview)` → **Register app** → skip the remaining steps (**Next step** twice, then **Go to the Firebase console**). Then the same again with `com.yogawithmaria.app`, nickname `Yoga with Maria`.
 3. **The file.** In the add-app panel of the second app, step 2: **Download google-services.json** (later: the gear ⚙ → **Project settings** → **General** → "Your apps" → either Android app → **google-services.json**). One file covers both apps (about 1 KB).
 4. **Give the file to Expo.** expo.dev → project `yoga-app` → **Environment variables** → **Add variables** → Name `GOOGLE_SERVICES_JSON` → Value: the small **file icon** right of the Value box, then choose `google-services.json` → Visibility **Secret** → Environments: click **production**, **preview** and **development** → **Add variables**. Never put this file in the repository.
-5. **The notification key.** Firebase → ⚙ **Project settings** → **Service accounts** → **Generate new private key** → **Generate key**: a second `.json` file downloads. This one is a real secret. expo.dev → project `yoga-app` → **Credentials** → **Android** → `com.yogawithmaria.app.preview` → under "Service credentials", **FCM V1 service account key** → **Add a service account key** → upload that file → save. Then delete the downloaded key from your computer and empty the bin. (The store app, `com.yogawithmaria.app`, gets the same key in Phase 11, once Expo knows that name: you will choose the key already uploaded.)
-6. **Supabase's secret key, for GitHub.** supabase.com/dashboard → project `yoga-app` → **Project Settings** → **API Keys** → "Secret keys" → **Add new secret key**, named `notify` (or the existing one, if adding is not offered) → copy it with its copy button. Then github.com → `yoga-app` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** → name `SUPABASE_SECRET_KEY` → paste → **Add secret**. Do this step yourself, and never paste this key in a chat.
+5. **The notification key.** Firebase → ⚙ **Project settings** → **Service accounts** → **Generate new private key** → **Generate key**: a second `.json` file downloads. This one is a real secret. expo.dev → project `yoga-app` → **Credentials** → **Android** → `com.yogawithmaria.app.preview` → under "Service credentials", **FCM V1 service account key** → **Add a service account key** → upload that file → save. Then delete the downloaded key from your computer and empty the bin. (The store app, `com.yogawithmaria.app`, gets the same key in Phase 13, once Expo knows that name: you will choose the key already uploaded.)
+6. **Supabase's secret key, for GitHub.** supabase.com/dashboard → project `yoga-app` → **Project Settings** → **API Keys** → "Secret keys" → **Add new secret key**, named `notify` (or the existing one, if adding is not offered) → copy it with its copy button. Then github.com → `yoga-app` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** → name `SUPABASE_SECRET_KEY` → paste → **Add secret**. Do this step yourself, and never paste this key in a chat. Type secrets into a tab **you** opened (Ctrl+T): on 3 Dec 2026, GitHub refused twice to save this secret in a tab that Claude was driving, and took it at once in the owner's own tab. (That day the `default` secret key went into GitHub rather than a new `notify` one; either works.)
 7. **Optional, one switch: lock the push service.** expo.dev → your account's **Settings** → **Access tokens** (expo.dev/settings/access-tokens) → switch on **Enhanced Security for Push Notifications**. From then on, only a sender holding one of your Expo tokens can notify the app's users: the Notify workflow uses `EXPO_TOKEN`, the secret you added before Phase 0.
 8. **The time zone: nothing to do.** News from Maria is sent between 08:00 and 21:00, Nairobi time, where most of her students live (you said so on 30 Nov 2026). To change it later: GitHub → `yoga-app` → **Settings** → **Secrets and variables** → **Actions** → **Variables** → **New repository variable** → `NOTIFY_TIMEZONE` → for example `Europe/Paris`.
 9. Start the Phase 10 session with the usual three lines (`docs/PLAN.md`): nothing to add to them.
 
-## Before Phase 11: Google Play
+## Before Phase 11: nothing
+
+The publisher's name and the contact email are already decided (3 Dec 2026) and written in the brief.
+
+## Before Phase 13: Google Play
 
 Everything is in `docs/PLAY-STORE.md`.
 
