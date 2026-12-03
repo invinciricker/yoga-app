@@ -3,7 +3,10 @@
   Yoga with Maria: the store's feature graphic, 1024 x 500. Written by Claude chat (the architect), 3 Dec 2026.
   Render at exactly 1024 x 500 with Chrome, then save as a 24-bit PNG (no transparency) or a JPEG:
     google-chrome --headless=new --hide-scrollbars --window-size=1024,500 --screenshot=feature-graphic.png feature-graphic.html
-  Fonts: the app's own, Cormorant Garamond 600 and Figtree 600 (woff2 files from @fontsource, paths below).
+  Fonts: the app's own, Cormorant Garamond 600 (and 500 italic) and Figtree 600, as woff2 files from @fontsource.
+  FONT_DIR below stands for a file:// address of a node_modules folder holding @fontsource/cormorant-garamond
+  and @fontsource/figtree (npm install both in a scratch folder), e.g. file:///tmp/fonts/node_modules.
+  Chrome's screenshot has no transparency, as Google wants. Check the result against feature-graphic.png.
   Colours: the dark palette of src/theme/tokens.ts. The flame is the icon's (docs/phases/phase-11/icon/flame.svg).
 -->
 <html lang="en">
