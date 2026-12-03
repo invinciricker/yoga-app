@@ -1,0 +1,4 @@
+<!-- The candle for Android's themed icons: one flat shape, its heart cut out. Android tints it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <path transform="translate(0 24)" fill="#000000" fill-rule="evenodd" d="M548 262 C 560 336 640 404 640 556 A 128 128 0 0 1 384 556 C 384 470 430 420 472 380 C 506 348 540 318 548 262 Z M528 470 C 534 512 568 540 568 598 A 56 56 0 0 1 456 598 C 456 556 478 532 498 512 C 514 496 526 488 528 470 Z"/>
+</svg>

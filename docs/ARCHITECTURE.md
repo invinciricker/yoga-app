@@ -70,7 +70,8 @@ shared/content-schema.ts  PROTECTED. The content contract, used by tools and by 
 content/                  the lessons, journal, studio page (docs/CONTENT.md)
 tools/content/            the content build and check (Node + TypeScript)   (Phase 1)
 tools/notify/             sends notifications after a content publish       (Phase 10)
-site/                     the small public website: landing, privacy (Phase 11 decides on a delete-my-data page)
+site/                     the small public website: landing, privacy, deleting your data, the video player's page (Phase 11)
+store/                    what Google Play asks for: the icon, the feature graphic, the texts, the data-safety audit (Phase 11)
 supabase/                 the migration and its test
 docs/                     PROTECTED, except TECH.md and screens/
 ```
@@ -114,7 +115,7 @@ Brief: `docs/phases/phase-10.md`. Two kinds, both off until the person says yes.
   4. Expo hands the message to FCM with the owner's FCM V1 key (uploaded on expo.dev); FCM delivers it; tapping opens the item.
 - **Firebase sleeps until asked**: `firebase_messaging_auto_init_enabled` is `false` in the manifest, so no token is made, and Google is not contacted, before the person says yes.
 - **`google-services.json` and the fingerprint.** The file is not secret (it is inside every copy of the app) but is kept out of the public repository. It reaches EAS Build as the file variable `GOOGLE_SERVICES_JSON`; the `eas-build-pre-install` script copies it to `./google-services.json`, which `app.config.ts` names only when it exists, and which `.fingerprintignore` leaves out of the fingerprint. Never point `googleServicesFile` at the variable's own path, as Expo's guide does: `@expo/fingerprint` hashes the file's contents wherever it is, so the build (with the file) and the updates published from GitHub (without it) would get different fingerprints, and no update would reach the phone (tested on 30 Nov 2026).
-- **Keys**: the FCM V1 key lives only in Expo's credentials, one entry per application id (`…preview` from Phase 10, the store id from Phase 11). Supabase's secret key lives only in the GitHub secret. `EXPO_TOKEN` is reused to sign pushes once the owner turns on Expo's enhanced push security.
+- **Keys**: the FCM V1 key lives only in Expo's credentials, one entry per application id (`…preview` from Phase 10, the store id from Phase 13). Supabase's secret key lives only in the GitHub secret. `EXPO_TOKEN` is reused to sign pushes once the owner turns on Expo's enhanced push security.
 
 ## Builds and updates
 

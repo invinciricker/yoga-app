@@ -300,7 +300,7 @@ Paragraphs, `## Heading` and `### Smaller heading`, **bold**, *italic*, [links](
 ## Drafts, samples and publishing
 
 - `draft: true` keeps an item out of the public app. The **preview app** (the one the owner installs from Expo) shows drafts with a small "Draft" label. Remove the line to publish.
-- `sample: true` marks example text written by Claude. Samples behave like any other content, and the check prints a list of them. **The store release is blocked while one remains** (Phase 6).
+- `sample: true` marks example text written by Claude. Samples behave like any other content, and the check prints a list of them. **The store release is blocked while one remains** (`npm run release:check`, Phase 11).
 - Content merged into `main` is live for everyone a few minutes later (GitHub Pages keeps files for about ten minutes; the app also keeps its own copy and refreshes it at launch).
 - To take something down: set `draft: true`, or delete its folder. Nothing on people's phones breaks: the app ignores progress filed under a slug it no longer finds.
 

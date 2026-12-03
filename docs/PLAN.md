@@ -52,6 +52,7 @@ Some phases need values only you have. Add them under the first line when the br
   and open one pull request. I am a beginner: tell me exactly what to click.
   ```
 - Nothing for Phase 10: the package name stays `com.yogawithmaria.app` (decided 30 Nov 2026).
+- Nothing for Phase 11: the publisher and the contact email are in its brief (decided 3 Dec 2026).
 
 **Adding content** (any time after Phase 1):
 
@@ -99,16 +100,18 @@ After version 1: `docs/phases/later.md`.
 - **20 Nov 2026** · Phase 7 briefed: Breathe, with a new build (sound). See "Decisions (20 Nov 2026)" in `docs/V2.md`.
 - **29 Nov 2026** · Phase 8 briefed: Meditate, over the air on the 0.2.0 build (a timer, and guided sittings in silence until Maria records). See "Decisions (29 Nov 2026)" in `docs/V2.md`.
 - **30 Nov 2026** · Phase 9 briefed: the answers reach Maria's totals through Supabase, over the air on the 0.2.0 build. The owner sets up Supabase first (`docs/OWNER-SETUP.md`). See "Decisions (30 Nov 2026)" in `docs/V2.md`.
+- **3 Dec 2026** · Phase 11 briefed: ready for the store without Google (the candle icon, the store folder, the web pages, a release check, version 1.0.0). Google Play becomes Phase 13, after Maria posts from her phone (Phase 12). The name, the account, the publisher and the contact are decided. See "Decisions (3 Dec 2026)" in `docs/V2.md`.
 - **30 Nov 2026, afternoon** · Phase 10 briefed: notifications, with a new build (0.3.0). The package name stays `com.yogawithmaria.app`; news from Maria is sent by day in Nairobi time, where most of the students live. The owner sets up Firebase first (`docs/OWNER-SETUP.md`). See "Decisions (30 Nov 2026, afternoon)" in `docs/V2.md`.
 
 ## Decisions waiting for the owner
 
-- **The name.** The package name is decided (`com.yogawithmaria.app`, 30 Nov 2026) and can never change. The visible name can change any time until the store listing (Phase 11), and even after. Ask Maria what she wants to be called.
-- **Whose developer account.** Yours or Maria's. Google shows the account holder's legal name and country on the store page. If Maria should be the public face, either she opens the account, or you open it and accept that your name is shown. An app can be transferred to another account later.
-- **"Trader" or not.** Google asks whether you publish as a business (a "trader", in EU law). A trader's address and phone are shown publicly. The app is free but it advertises Maria's paid classes, so this is not obvious. Read Google's own page on it before answering; Claude is not a lawyer and neither answer is safe to guess.
-- **Maria's videos: unlisted or public on YouTube.** Unlisted keeps them for the app; public also makes them findable on YouTube, which is free advertising. It can differ per video.
-- **The contact email** shown on the privacy page and on the store listing. It is public. A dedicated address is wiser than a personal one. It goes in `content/site.yaml` as `contactEmail`, together with `publisher`, the name the store will show (Phase 3 adds that field).
+- ~~The name~~: decided 3 Dec 2026, "Yoga with Maria". The package name (`com.yogawithmaria.app`, 30 Nov 2026) can never change.
+- ~~Whose developer account~~: decided 3 Dec 2026, the owner's own, a personal account. Google shows the holder's legal name and country on the store page. An app can be transferred to another account later.
+- **"Trader" or not**, declared when the account is created (Phase 13), and changeable later. What each answer means, and the catch about Maria's classes: "Decisions (3 Dec 2026)" in `docs/V2.md`. Claude is not a lawyer.
+- ~~Maria's videos~~: decided 3 Dec 2026, public on YouTube (Maria has not done it yet).
+- ~~The contact email and the publisher~~: decided 3 Dec 2026, `erick.kieti.dev@gmail.com` and "Erick Kieti", set in `content/site.yaml` by Phase 11.
 - ~~Where the students are~~: decided 30 Nov 2026, Nairobi time (`NOTIFY_TIMEZONE` may change it, `docs/OWNER-SETUP.md`).
+- **From Maria, before Phase 13**: her real details and lessons (a content session, `docs/ADDING-CONTENT.md`, or her own phone once Phase 12 is built), her teacher sign-in, and her yes or her changes to "Alternate nostril" and the four sittings.
 
 ## Not certain: to check when you get there
 
