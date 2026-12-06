@@ -30,7 +30,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, Platform } from 'react-native';
+import { AppState, BackHandler } from 'react-native';
 import { cancelAnimation, Easing, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import { SIT_TIMER } from '../../shared/content-schema';
@@ -40,7 +40,7 @@ import { useContent } from '@/content/store';
 import { firm, success, tick } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { routes } from '@/lib/nav';
-import { isPreview } from '@/lib/variant';
+import { previewTools } from '@/lib/previewTools';
 import {
   clockMs,
   cuesBetween,
@@ -117,7 +117,7 @@ function SitPlay() {
   const minutes = choice.kind === 'timer' ? (isTimerLength(asked) ? asked : DEFAULT_TIMER_LENGTH) : choice.sitting.minutes;
   // &show=<ms>: a frozen moment, to check the look (preview app and web only).
   const shown = Number(params.show);
-  const show = (isPreview || Platform.OS === 'web') && params.show !== undefined && Number.isFinite(shown) && shown >= 0 ? shown : undefined;
+  const show = previewTools && params.show !== undefined && Number.isFinite(shown) && shown >= 0 ? shown : undefined;
   return <Session key={`${refOf(choice)}-${minutes}-${show ?? ''}`} choice={choice} minutes={minutes} show={show} />;
 }
 

@@ -30,7 +30,7 @@ import { tick } from '@/lib/haptics';
 import { routes, useBack } from '@/lib/nav';
 import { usePrefs } from '@/lib/prefs';
 import { pickTime } from '@/lib/timePicker';
-import { isPreview } from '@/lib/variant';
+import { previewTools } from '@/lib/previewTools';
 import { blocked, openPhoneSettings, setNews, setNudge, setNudgeTime, timeText, useNotify, useNotifyOffered } from '@/notifications';
 import { savedLessons } from '@/practice/progress';
 import { usePractice } from '@/practice/store';
@@ -212,9 +212,9 @@ export default function YouScreen() {
         ) : null}
       </Arrive>
 
-      {isPreview || enabled ? (
+      {previewTools || enabled ? (
         <Arrive index={6} style={styles.bottom}>
-          {isPreview ? (
+          {previewTools ? (
             <Button kind="quiet" label={strings.me.galleryLink} onPress={() => router.push(routes.gallery)} style={styles.galleryLink} />
           ) : null}
           {/* Maria's sign-in: under everything, small and quiet. Students never need it. */}

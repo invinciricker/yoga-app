@@ -16,10 +16,10 @@ import { create } from 'zustand';
 
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/config';
 import { readJson, storageKeys, writeJson } from '@/lib/storage';
-import { isPreview } from '@/lib/variant';
+import { previewTools } from '@/lib/previewTools';
 
 /** The public app never uses the fake. */
-export const canUseFake = isPreview || Platform.OS === 'web';
+export const canUseFake = previewTools;
 
 /** Both public values are set in src/config.ts. */
 export const configured = SUPABASE_URL !== '' && SUPABASE_PUBLISHABLE_KEY !== '';
