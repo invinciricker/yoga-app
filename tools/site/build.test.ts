@@ -95,6 +95,40 @@ describe('the pages in site/', () => {
   });
 });
 
+describe("the video player's page (Phase 11)", () => {
+  /** A constant of src/config.ts, read as text (the file imports the app's own modules). */
+  async function configValue(name: string): Promise<string> {
+    const text = await readFile(path.join(ROOT, 'src', 'config.ts'), 'utf8');
+    const found = new RegExp(`export const ${name}(?:: string)? = '([^']+)'`).exec(text);
+    if (!found) throw new Error(`src/config.ts has no ${name}.`);
+    return found[1];
+  }
+
+  it('is in site/, at the address the app gives the player, on the same website as the content', async () => {
+    const page = await configValue('PLAYER_PAGE');
+    const content = await configValue('CONTENT_BASE');
+    const website = content.replace(/content\/v1\/$/, '');
+    expect(page.startsWith(website)).toBe(true);
+    const file = path.join(ROOT, 'site', ...page.slice(website.length).split('/'));
+    const html = await readFile(file, 'utf8');
+    // The library's page: it reads the player's settings from ?data= and loads YouTube's player.
+    expect(html).toContain('searchParams.get("data")');
+    expect(html).toContain('https://www.youtube.com/iframe_api');
+    expect(html).toContain('MIT License');
+  });
+
+  it('keeps the MIT licence notice of the library next to it', async () => {
+    const licence = await readFile(path.join(ROOT, 'site', 'player', 'LICENSE.txt'), 'utf8');
+    expect(licence).toContain('MIT License');
+    expect(licence).toContain('Copyright (c) 2020 Ananthu Kanive');
+  });
+
+  it("is the page the phone's player opens", async () => {
+    const player = await readFile(path.join(ROOT, 'src', 'ui', 'VideoPlayer.tsx'), 'utf8');
+    expect(player).toContain('baseUrlOverride={PLAYER_PAGE}');
+  });
+});
+
 describe('blocksToHtml', () => {
   it('writes headings, styled words, links and lists, safely', () => {
     expect(

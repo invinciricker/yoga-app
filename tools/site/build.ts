@@ -7,6 +7,9 @@
  *   delete-my-data.html → "Deleting your data" (Phase 11), made the same way from
  *                    docs/legal/delete-my-data.md, in the same look. Google Play's Data safety form
  *                    links to it: https://invinciricker.github.io/yoga-app/delete-my-data.html
+ *   player/        → (inside site/) the page that holds YouTube's player in the app (Phase 11), a copy
+ *                    of react-native-youtube-iframe's own, with its MIT licence. The one page of the
+ *                    site that loads something from another site, by design: YouTube's player.
  *   fonts/         → the font files the app bundles, so the website asks no other site for fonts
  *   dist/          → app/  (the web preview of the app; make it first with: npm run build:web)
  *   an empty .nojekyll file, so GitHub serves folders whose name starts with "_"
