@@ -431,8 +431,11 @@ describe('the totals ("Watch out for" 4)', () => {
   });
 
   it('7 days with no recent answers is empty', async () => {
+    // The fake dates its invented answers from the real clock (12 days ago and older), so this asks with the
+    // real clock too. With the fixed `now` above it broke on 5 Dec 2026, once "12 days ago" fell inside the
+    // week before 30 Nov.
     await signIn(FAKE_TEACHER, FAKE_PASSWORD);
-    expect(await refreshTotals('d7', now)).toBe('fresh');
+    expect(await refreshTotals('d7', new Date())).toBe('fresh');
     expect(useTeacher.getState().seen.d7?.rows).toEqual([]);
   });
 
