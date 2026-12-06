@@ -14,6 +14,9 @@
  *
  * Both files are kept in git (the app bundles them). tools/legal/build.test.ts fails when either is
  * out of date, for example when a library was added without running this again.
+ *
+ * The website's "Deleting your data" (docs/legal/delete-my-data.md, Phase 11) is read the same way
+ * (makeLegalPage), but only by the website's build (tools/site/build.ts): the app does not carry it.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -25,32 +28,42 @@ import { markdownToBlocks } from '../content/markdown';
 
 const ROOT = path.join(__dirname, '..', '..');
 export const POLICY_FILE = path.join(ROOT, 'docs', 'legal', 'privacy-policy.md');
+export const DELETE_FILE = path.join(ROOT, 'docs', 'legal', 'delete-my-data.md');
 export const PRIVACY_JSON = path.join(ROOT, 'src', 'legal', 'privacy.json');
 export const LICENCES_JSON = path.join(ROOT, 'src', 'legal', 'licences.json');
 
-export type Privacy = { title: string; updated: string; blocks: Block[] };
+/** A legal page as blocks: its title, the date it was last changed, the text. */
+export type LegalPage = { title: string; updated: string; blocks: Block[] };
+export type Privacy = LegalPage;
 export type Licence = { name: string; licence: string };
 export type Licences = { libraries: Licence[]; fonts: Licence[] };
 
+/** "docs/legal/privacy-policy.md", for the messages. */
+const shown = (file: string) => path.relative(ROOT, file).split(path.sep).join('/');
+
 /** "2026-11-17" (or the Date that YAML makes of it) → "17 November 2026". */
-export function writtenDate(value: unknown): string {
+export function writtenDate(value: unknown, file = POLICY_FILE): string {
   const text = value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? '');
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (!m) throw new Error(`docs/legal/privacy-policy.md: "updated" must be a date like 2026-11-17 (found "${text}").`);
+  if (!m) throw new Error(`${shown(file)}: "updated" must be a date like 2026-11-17 (found "${text}").`);
   return `${Number(m[3])} ${strings.common.months[Number(m[2]) - 1]} ${m[1]}`;
 }
 
 const fillSpan = (span: Span, from: string, to: string): Span => ({ ...span, text: span.text.split(from).join(to) });
 
-/** The policy as blocks. Its first line, "# Privacy", becomes the page's title. */
-export async function makePrivacy(file = POLICY_FILE): Promise<Privacy> {
+/**
+ * A page of docs/legal/ as blocks. Its first line ("# Privacy") becomes the page's title, and
+ * {updated} the date of its front matter, written out. The other placeholders stay, to be filled
+ * from the content (src/legal/fill.ts).
+ */
+export async function makeLegalPage(file: string): Promise<LegalPage> {
   const { data, content } = matter(await readFile(file, 'utf8'));
-  const updated = writtenDate(data.updated);
+  const updated = writtenDate(data.updated, file);
   const heading = /^\s*#\s+(.+)\n/.exec(content);
-  if (!heading) throw new Error('docs/legal/privacy-policy.md must start with a title line: "# Privacy".');
+  if (!heading) throw new Error(`${shown(file)} must start with a title line, such as "# Privacy".`);
   const { blocks, problems } = markdownToBlocks(content.slice(heading.index + heading[0].length));
   if (problems.length > 0) {
-    throw new Error(problems.map((p) => `docs/legal/privacy-policy.md, line ${p.line ?? '?'}: ${p.message}`).join('\n'));
+    throw new Error(problems.map((p) => `${shown(file)}, line ${p.line ?? '?'}: ${p.message}`).join('\n'));
   }
   const filled: Block[] = blocks.map((block) => {
     switch (block.type) {
@@ -62,11 +75,14 @@ export async function makePrivacy(file = POLICY_FILE): Promise<Privacy> {
       case 'heading':
         return block;
       default:
-        throw new Error('docs/legal/privacy-policy.md: pictures cannot be used in the privacy policy.');
+        throw new Error(`${shown(file)}: pictures cannot be used on a legal page.`);
     }
   });
   return { title: heading[1].trim(), updated, blocks: filled };
 }
+
+/** The privacy policy as blocks (You → Privacy, and privacy.html). */
+export const makePrivacy = (file = POLICY_FILE): Promise<Privacy> => makeLegalPage(file);
 
 /** The usual names of the licences found in package.json files (SPDX identifiers). */
 const licenceNames: Record<string, string> = {

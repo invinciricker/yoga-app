@@ -186,6 +186,26 @@ async function readFolders<T extends { cover?: string }>(
 }
 
 /**
+ * Reads content/site.yaml alone: the app's name, the teacher, and (for the store) the contact email
+ * and the publisher. Also used by the release check (tools/release/check.ts).
+ */
+export async function readSite(contentDir: string, shownRoot = 'content'): Promise<{ site?: Loaded['site']; problems: Problem[] }> {
+  const siteFile = path.join(contentDir, 'site.yaml');
+  const siteShown = `${shownRoot}/site.yaml`;
+  if (!(await exists(siteFile))) {
+    return { problems: [{ file: siteShown, message: 'This file is missing: it holds the name of the app and the first name of the teacher.' }] };
+  }
+  try {
+    const data = parseYaml(await readFile(siteFile, 'utf8')) ?? {};
+    const checked = siteSource.safeParse(data);
+    if (checked.success) return { site: checked.data, problems: [] };
+    return { problems: problemsFromZod(siteShown, checked.error, data) };
+  } catch (error) {
+    return { problems: [yamlProblem(siteShown, error, 1)] };
+  }
+}
+
+/**
  * Reads and checks everything.
  * @param contentDir where the content is on disk
  * @param shownRoot  how that folder is written in messages (normally "content")
@@ -194,21 +214,8 @@ export async function readContent(contentDir: string, shownRoot = 'content'): Pr
   const problems: Problem[] = [];
 
   // --- site.yaml
-  let site: Loaded['site'] | undefined;
-  const siteFile = path.join(contentDir, 'site.yaml');
-  const siteShown = `${shownRoot}/site.yaml`;
-  if (!(await exists(siteFile))) {
-    problems.push({ file: siteShown, message: 'This file is missing: it holds the name of the app and the first name of the teacher.' });
-  } else {
-    try {
-      const data = parseYaml(await readFile(siteFile, 'utf8')) ?? {};
-      const checked = siteSource.safeParse(data);
-      if (checked.success) site = checked.data;
-      else problems.push(...problemsFromZod(siteShown, checked.error, data));
-    } catch (error) {
-      problems.push(yamlProblem(siteShown, error, 1));
-    }
-  }
+  const { site, problems: siteProblems } = await readSite(contentDir, shownRoot);
+  problems.push(...siteProblems);
 
   // --- studio/studio.md
   const studioDir = path.join(contentDir, 'studio');

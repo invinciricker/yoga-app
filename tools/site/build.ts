@@ -4,6 +4,9 @@
  *   privacy.html   → made here from src/legal/privacy.json (the same text as You → Privacy in the
  *                    app), with the names filled from the content just built. Google Play asks for
  *                    this address: https://invinciricker.github.io/yoga-app/privacy.html
+ *   delete-my-data.html → "Deleting your data" (Phase 11), made the same way from
+ *                    docs/legal/delete-my-data.md, in the same look. Google Play's Data safety form
+ *                    links to it: https://invinciricker.github.io/yoga-app/delete-my-data.html
  *   fonts/         → the font files the app bundles, so the website asks no other site for fonts
  *   dist/          → app/  (the web preview of the app; make it first with: npm run build:web)
  *   an empty .nojekyll file, so GitHub serves folders whose name starts with "_"
@@ -17,6 +20,7 @@ import path from 'node:path';
 import type { Block, ContentFile, Span } from '../../shared/content-schema';
 import { fillPlaceholders, placeholderValues } from '../../src/legal/fill';
 import { privacyPolicy } from '../../src/legal';
+import { DELETE_FILE, makeLegalPage, type LegalPage } from '../legal/build';
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'dist-site');
@@ -71,20 +75,27 @@ export function blocksToHtml(blocks: Block[]): string {
     .join('\n    ');
 }
 
-/** privacy.html, in the look of site/index.html. The colours are the app's tokens (dark palette). */
-export function privacyPage(site: ContentFile['site']): string {
-  const blocks = fillPlaceholders(privacyPolicy.blocks, placeholderValues(site));
+/** What a legal page of the website says about itself, for search engines and shared links. */
+export type PageAbout = { description: string; source: string };
+
+/**
+ * A legal page of the website (privacy.html, delete-my-data.html), in the look of site/index.html.
+ * The names ({appName}, {teacher}, {publisher}, {contactEmail}) are filled from the content.
+ * The colours are the app's tokens (dark palette).
+ */
+export function legalPage(page: LegalPage, site: ContentFile['site'], about: PageAbout): string {
+  const blocks = fillPlaceholders(page.blocks, placeholderValues(site));
   const appName = escapeHtml(site.appName);
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(privacyPolicy.title)} · ${appName}</title>
-  <meta name="description" content="What the ${appName} app knows about you, in plain words.">
+  <title>${escapeHtml(page.title)} · ${appName}</title>
+  <meta name="description" content="${escapeHtml(about.description.split('{appName}').join(site.appName))}">
   <meta name="theme-color" content="#0C1311">
   <link rel="stylesheet" href="fonts.css">
-  <!-- Made by npm run build:site from docs/legal/privacy-policy.md. The colours are the app's tokens. -->
+  <!-- Made by npm run build:site from ${about.source}. The colours are the app's tokens. -->
   <style>
     html { background: #0C1311; }
     body {
@@ -103,6 +114,7 @@ export function privacyPage(site: ContentFile['site']): string {
     h2 { margin: 40px 0 12px; font-size: 30px; line-height: 34px; letter-spacing: -0.2px; }
     h3 { margin: 32px 0 8px; font-size: 24px; line-height: 28px; }
     p, ul, ol, blockquote { margin: 0 0 20px; }
+    li { margin: 0 0 12px; }
     strong { color: #F3ECDD; font-weight: 600; }
     blockquote {
       padding: 24px; border-radius: 20px; background: #131D19; border: 1px solid #22302A;
@@ -114,12 +126,36 @@ export function privacyPage(site: ContentFile['site']): string {
 <body>
   <main>
     <a class="home" href="./">← ${appName}</a>
-    <h1>${escapeHtml(privacyPolicy.title)}</h1>
+    <h1>${escapeHtml(page.title)}</h1>
     ${blocksToHtml(blocks)}
   </main>
 </body>
 </html>
 `;
+}
+
+/** privacy.html: the same text as You → Privacy in the app. */
+export function privacyPage(site: ContentFile['site']): string {
+  return legalPage(privacyPolicy, site, {
+    description: 'What the {appName} app knows about you, in plain words.',
+    source: 'docs/legal/privacy-policy.md',
+  });
+}
+
+/** delete-my-data.html: "Deleting your data" (Phase 11), read from docs/legal/ when the site is built. */
+export function deleteDataPage(page: LegalPage, site: ContentFile['site']): string {
+  return legalPage(page, site, {
+    description: 'How to delete what the {appName} app knows about you, with the app or without it.',
+    source: 'docs/legal/delete-my-data.md',
+  });
+}
+
+/**
+ * Placeholders still in a page ("{publisher}"), which must never reach a person. Words between
+ * braces with no space inside: the braces of the page's own style rules always hold a space.
+ */
+export function leftPlaceholders(html: string): string[] {
+  return html.match(/\{[A-Za-z][A-Za-z0-9]*\}/g) ?? [];
 }
 
 export async function buildSite(): Promise<void> {
@@ -141,6 +177,7 @@ export async function buildSite(): Promise<void> {
     await cp(path.join(ROOT, 'node_modules', font), path.join(OUT, 'fonts', path.basename(font)));
   }
   await writeFile(path.join(OUT, 'privacy.html'), privacyPage(content.site));
+  await writeFile(path.join(OUT, 'delete-my-data.html'), deleteDataPage(await makeLegalPage(DELETE_FILE), content.site));
   await cp(path.join(ROOT, 'dist'), path.join(OUT, 'app'), { recursive: true });
   await writeFile(path.join(OUT, '.nojekyll'), '');
 }
@@ -150,7 +187,7 @@ if (require.main === module) {
   buildSite().then(
     () =>
       console.log(
-        'dist-site/ is ready: the website at its root (with privacy.html and its fonts), the web preview under app/, the content under content/v1/.',
+        'dist-site/ is ready: the website at its root (with privacy.html, delete-my-data.html and its fonts), the web preview under app/, the content under content/v1/.',
       ),
     (error: Error) => {
       console.error(error.message);

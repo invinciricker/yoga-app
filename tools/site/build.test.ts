@@ -1,11 +1,16 @@
 /**
- * The small website: privacy.html is made from the same text as the app's privacy page, and no
- * page of the site loads anything from another site (fonts included).
+ * The small website: privacy.html is made from the same text as the app's privacy page,
+ * delete-my-data.html from docs/legal/delete-my-data.md (Phase 11), no placeholder ever reaches a
+ * person, and no page of the site loads anything from another site (fonts included).
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { blocksToHtml, escapeHtml, privacyPage } from './build';
+import { readSite } from '../content/read';
+import { DELETE_FILE, makeLegalPage } from '../legal/build';
+import { blocksToHtml, deleteDataPage, escapeHtml, leftPlaceholders, privacyPage } from './build';
+
+const ROOT = path.join(__dirname, '..', '..');
 
 /** Everything a page LOADS (stylesheets, scripts, pictures, fonts), not the links a reader may follow. */
 function loadedAddresses(html: string): string[] {
@@ -36,15 +41,57 @@ describe('privacy.html', () => {
   });
 });
 
+describe('delete-my-data.html', () => {
+  const site = { appName: 'Yoga with Maria', teacherFirstName: 'Maria', publisher: 'Maria Example', contactEmail: 'hello@example.com' };
+
+  it('is "Deleting your data", with the names filled in and the date written out', async () => {
+    const page = await makeLegalPage(DELETE_FILE);
+    const html = deleteDataPage(page, site);
+    expect(html).toContain('<h1>Deleting your data</h1>');
+    expect(html).toContain('<title>Deleting your data · Yoga with Maria</title>');
+    expect(html).toContain('Open Yoga with Maria, then <strong>You → Delete my data → Delete</strong>.');
+    expect(html).toContain('Write to hello@example.com. Yoga with Maria is published by Maria Example.');
+    expect(html).toMatch(/Last updated: \d{1,2} [A-Z][a-z]+ \d{4}/);
+    expect(leftPlaceholders(html)).toEqual([]);
+  });
+
+  it('loads nothing from another site', async () => {
+    expect(loadedAddresses(deleteDataPage(await makeLegalPage(DELETE_FILE), site))).toEqual([]);
+  });
+});
+
+describe('no placeholder ever reaches a person', () => {
+  it('content/site.yaml names the publisher and the contact email', async () => {
+    const { site, problems } = await readSite(path.join(ROOT, 'content'));
+    expect(problems).toEqual([]);
+    expect(site?.publisher?.trim()).toBeTruthy();
+    expect(site?.contactEmail?.trim()).toMatch(/^[^@\s]+@[^@\s]+\.[^@\s]+$/);
+  });
+
+  it('both pages, made with content/site.yaml, have no {…} and no "(not set yet)" left', async () => {
+    const { site } = await readSite(path.join(ROOT, 'content'));
+    if (!site) throw new Error('content/site.yaml cannot be read.');
+    for (const html of [privacyPage(site), deleteDataPage(await makeLegalPage(DELETE_FILE), site)]) {
+      expect(leftPlaceholders(html)).toEqual([]);
+      expect(html).not.toContain('(not set yet)');
+    }
+  });
+
+  it('finds a placeholder, and not the braces of a style rule', () => {
+    expect(leftPlaceholders('<style>p { margin: 0 }</style><p>By {publisher}, {contactEmail}.</p>')).toEqual(['{publisher}', '{contactEmail}']);
+  });
+});
+
 describe('the pages in site/', () => {
   it.each(['index.html', 'fonts.css'])('%s loads nothing from another site', async (file) => {
     const text = await readFile(path.join(__dirname, '..', '..', 'site', file), 'utf8');
     expect(loadedAddresses(text)).toEqual([]);
   });
 
-  it('the home page links to the privacy page', async () => {
+  it('the home page links to the privacy page and to "Deleting your data"', async () => {
     const text = await readFile(path.join(__dirname, '..', '..', 'site', 'index.html'), 'utf8');
     expect(text).toContain('href="privacy.html"');
+    expect(text).toContain('href="delete-my-data.html"');
   });
 });
 
