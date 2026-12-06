@@ -48,20 +48,39 @@ const config: ExpoConfig = {
   scheme: 'yogawithmaria',
   // Shown in You → About, so the owner can tell which build is on the phone. 0.2.0: Phase 7 (sound).
   // 0.3.0: Phase 10 (notifications).
-  version: '0.3.0',
+  // 1.0.0: Phase 11 (ready for the store). The first store release carries this version; Phase 12
+  // reaches this build over the air. The store's version code is not here: EAS keeps it
+  // (eas.json: appVersionSource "remote") and raises it on every production build (autoIncrement).
+  version: '1.0.0',
   orientation: 'portrait',
   // The theme follows the phone (light or dark) unless the person chooses in You → Appearance.
   userInterfaceStyle: 'automatic',
   backgroundColor: BG_BASE,
-  // Temporary icon: the small gold light. The real icon comes in Phase 11 (the Play Store).
+  // The icon: the candle, the owner's choice of 3 Dec 2026. Every picture of it is made from the SVGs
+  // in tools/assets/candle/ by "npm run icons" (tools/assets/icons.ts). It stays dark in both themes.
   icon: './assets/images/icon.png',
   android: {
     // Android draws edge to edge (under the status and navigation bars) by default in this SDK.
     package: isProduction ? PACKAGE_NAME : `${PACKAGE_NAME}.preview`,
+    // Android's launcher icon in layers: the ground with its halo behind, the flame in front (inside
+    // the safe zone, so every mask leaves it whole), and one flat shape that Android 13 and later
+    // tint for themed icons. The colour is only a fallback under the ground picture.
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon-foreground.png',
+      backgroundImage: './assets/images/adaptive-icon-background.png',
+      monochromeImage: './assets/images/adaptive-icon-monochrome.png',
       backgroundColor: BG_BASE,
     },
+    // Permissions the app never uses, taken out of the final manifest even if Expo's template or a
+    // library asks for them (Phase 11): storage and drawing over other apps come from Expo's
+    // template (docs/TECH.md, "The manifest"); the advertising ID is blocked in case a Google
+    // library brings it. The app has no ads, and the store's form says it uses no advertising ID.
+    blockedPermissions: [
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'com.google.android.gms.permission.AD_ID',
+    ],
     ...(hasFirebaseFile ? { googleServicesFile: FIREBASE_FILE } : null),
   },
   web: {
@@ -97,8 +116,8 @@ const config: ExpoConfig = {
       },
     ],
     // Notifications (Phase 10): the daily nudge, planned on the phone, and news from the teacher,
-    // sent through Expo's push service. The icon is Android's small status-bar icon (white on
-    // transparent, made by tools/assets/make-notification-icon.mjs); the gold tints it. No custom
+    // sent through Expo's push service. The icon is Android's small status-bar icon: the candle's
+    // flame, white on transparent (made by "npm run icons"); the gold tints it. No custom
     // sound: notifications use the phone's own. The library asks for POST_NOTIFICATIONS (Android 13
     // and later ask the person) and RECEIVE_BOOT_COMPLETED (planned nudges survive a restart).
     ['expo-notifications', { icon: './assets/images/notification-icon.png', color: GOLD }],
