@@ -22,6 +22,7 @@
     "shots": "node tools/shots.mjs",
     "sounds": "tsx tools/sounds/make.ts",
     "icons": "tsx tools/assets/icons.ts",
+    "store:shots": "node tools/store/shots.mjs",
     "eas-build-pre-install": "node tools/build/firebase-file.mjs",
     "eas-build-post-install": "npm run content:fallback"
   },
