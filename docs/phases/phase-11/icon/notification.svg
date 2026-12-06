@@ -1,0 +1,4 @@
+<!-- The candle for the status bar: plain white on transparent, 96 x 96 (24 dp at xxxhdpi). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <path fill="#FFFFFF" transform="translate(48 48) scale(0.1896) translate(-512 -473)" d="M548 262 C 560 336 640 404 640 556 A 128 128 0 0 1 384 556 C 384 470 430 420 472 380 C 506 348 540 318 548 262 Z"/>
+</svg>

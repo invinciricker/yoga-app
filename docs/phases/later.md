@@ -14,7 +14,9 @@ Written by Claude chat, 16 Nov 2026. These are **directions, not briefs**. Befor
 
 **To decide in the brief.** How raw videos arrive (the Cloudflare dashboard in a browser accepts files up to a few hundred megabytes, which is two or three minutes of phone video; longer ones need either compression on the phone first or Phase 8's upload). Where the compression runs (a GitHub Action with `ffmpeg` is the first idea). Whether to buy a domain name (about €10 a year): the free `r2.dev` address is rate-limited and meant for testing, so a real audience needs a proper one. Buying a domain also gives the content a permanent address that does not depend on GitHub.
 
-## Phase 8: Maria posts from her phone
+## Phase 8: Maria posts from her phone (now Phase 12)
+
+**Scheduled on 3 Dec 2026** as Phase 12, before Google Play, by the owner's choice. Its brief is written when he asks; it aims to reach the 1.0.0 build of Phase 11 over the air.
 
 **Already decided.** Git stays the single source of truth. Maria's phone does not write to a database that the app reads; it sends her text and photo to a small server function (Supabase Edge Function, free), which checks she is in `teachers` and commits a new file under `content/` through GitHub's API on a branch. The usual checks run; when they pass, it merges by itself and goes out through the same pipeline as everything else. So there is one way content reaches the app, one place to look when something is wrong, and every post can be undone.
 

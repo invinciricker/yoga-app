@@ -1,0 +1,17 @@
+<!-- Yoga with Maria, the candle: the ground (Android adaptive icon background). Architect, 3 Dec 2026. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D150B"/>
+      <stop offset="0.55" stop-color="#120F0B"/>
+      <stop offset="1" stop-color="#0C1311"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="512" cy="580" r="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E3B45E" stop-opacity="0.50"/>
+      <stop offset="0.42" stop-color="#A67A2B" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#A67A2B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#ground)"/>
+  <circle cx="512" cy="580" r="430" fill="url(#halo)"/>
+</svg>
