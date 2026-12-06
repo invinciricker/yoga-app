@@ -1,12 +1,12 @@
 {
   "title": "Privacy",
-  "updated": "30 November 2026",
+  "updated": "6 December 2026",
   "blocks": [
     {
       "type": "paragraph",
       "spans": [
         {
-          "text": "Last updated: 30 November 2026",
+          "text": "Last updated: 6 December 2026",
           "italic": true
         }
       ]
@@ -278,13 +278,62 @@
     {
       "type": "heading",
       "level": 2,
+      "text": "Your rights"
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "The law on personal data in the European Union, the GDPR, gives you the right to see the data about you, to have it corrected or deleted, to limit or object to its use, and to take back a choice you made. In this app, sending your answers and switching on news from {teacher} are your choices, and they are used only because you made them and only as this page describes. You can undo either at any time: "
+        },
+        {
+          "text": "You → Delete my data",
+          "bold": true
+        },
+        {
+          "text": ", and the switches in "
+        },
+        {
+          "text": "You → Notifications",
+          "bold": true
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "spans": [
+        {
+          "text": "The app knows your phone only by a random number kept on the phone, so we cannot pick out your answers from your name or your email address: the buttons in the app are the surest way to reach them. What to do without the app is on the page "
+        },
+        {
+          "text": "Deleting your data",
+          "href": "https://invinciricker.github.io/yoga-app/delete-my-data.html"
+        },
+        {
+          "text": ". For anything else, write to {contactEmail}. You can also complain to the CNIL, the French authority for personal data ("
+        },
+        {
+          "text": "cnil.fr",
+          "href": "https://www.cnil.fr"
+        },
+        {
+          "text": "), or to the authority of the country where you live."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
       "text": "Who we are, and changes"
     },
     {
       "type": "paragraph",
       "spans": [
         {
-          "text": "{appName} is published by {publisher}. If this page changes, the date at the top changes with it. Questions: {contactEmail}."
+          "text": "{appName} is published by {publisher}, in France, who decides what the app collects and is responsible for it. If this page changes, the date at the top changes with it. Questions: {contactEmail}."
         }
       ]
     }
