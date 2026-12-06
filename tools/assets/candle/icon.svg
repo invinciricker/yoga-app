@@ -1,0 +1,26 @@
+<!-- The candle: the whole icon (launcher icon, favicon, store icon 512). Full square: no rounded corners, no shadow. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D150B"/>
+      <stop offset="0.55" stop-color="#120F0B"/>
+      <stop offset="1" stop-color="#0C1311"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="512" cy="580" r="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E3B45E" stop-opacity="0.50"/>
+      <stop offset="0.42" stop-color="#A67A2B" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#A67A2B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flame" cx="512" cy="612" r="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6DC"/>
+      <stop offset="0.38" stop-color="#F3D592"/>
+      <stop offset="1" stop-color="#E3B45E"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#ground)"/>
+  <circle cx="512" cy="580" r="430" fill="url(#halo)"/>
+  <g transform="translate(0 24)">
+    <path d="M548 262 C 560 336 640 404 640 556 A 128 128 0 0 1 384 556 C 384 470 430 420 472 380 C 506 348 540 318 548 262 Z" fill="url(#flame)"/>
+    <path d="M528 470 C 534 512 568 540 568 598 A 56 56 0 0 1 456 598 C 456 556 478 532 498 512 C 514 496 526 488 528 470 Z" fill="#FFFBEE" opacity="0.88"/>
+  </g>
+</svg>
