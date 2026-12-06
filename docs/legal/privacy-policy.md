@@ -2,11 +2,12 @@
 # Rewritten by Claude chat on 17 Nov 2026 to say what the app does after Phases 3 and 4, and nothing more.
 # 30 Nov 2026 (Phase 9): the answers to "How did that feel?" reach Maria's totals.
 # 30 Nov 2026 (Phase 10): notifications. The daily nudge stays on the phone; news from Maria needs a notification address.
+# 3 Dec 2026 (Phase 11, ready for the store): your rights under the GDPR, who is responsible, and the web page for deleting data.
 # The app (You → Privacy) and the website (privacy.html) are both made from this file at build time.
 # Placeholders in braces are filled from content/site.yaml: {appName}, {teacher}, {publisher}, {contactEmail}.
 # {updated} is the date below, written out ("17 November 2026"). Change it whenever the text changes.
 # A later phase that starts sending something adds its own paragraph, and says only what the app then does.
-updated: 2026-11-30
+updated: 2026-12-06
 ---
 
 # Privacy
@@ -67,6 +68,12 @@ The app shows no advertising and contains no analytics or tracking tools.
 
 The app is intended for adults.
 
+## Your rights
+
+The law on personal data in the European Union, the GDPR, gives you the right to see the data about you, to have it corrected or deleted, to limit or object to its use, and to take back a choice you made. In this app, sending your answers and switching on news from {teacher} are your choices, and they are used only because you made them and only as this page describes. You can undo either at any time: **You → Delete my data**, and the switches in **You → Notifications**.
+
+The app knows your phone only by a random number kept on the phone, so we cannot pick out your answers from your name or your email address: the buttons in the app are the surest way to reach them. What to do without the app is on the page [Deleting your data](https://invinciricker.github.io/yoga-app/delete-my-data.html). For anything else, write to {contactEmail}. You can also complain to the CNIL, the French authority for personal data ([cnil.fr](https://www.cnil.fr)), or to the authority of the country where you live.
+
 ## Who we are, and changes
 
-{appName} is published by {publisher}. If this page changes, the date at the top changes with it. Questions: {contactEmail}.
+{appName} is published by {publisher}, in France, who decides what the app collects and is responsible for it. If this page changes, the date at the top changes with it. Questions: {contactEmail}.

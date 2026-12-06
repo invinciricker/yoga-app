@@ -1,4 +1,5 @@
 # App-wide words. Format: docs/CONTENT.md.
-appName: Yoga with Maria   # working title. The final name is decided before Phase 5 (docs/PLAN.md).
+appName: Yoga with Maria   # the final name, decided by the owner on 3 Dec 2026 (docs/V2.md)
 teacherFirstName: Maria
-# contactEmail: someone@example.com   # shown on the privacy page; needed before the store release
+contactEmail: erick.kieti.dev@gmail.com   # shown on the privacy page and "Deleting your data" (the owner, 3 Dec 2026)
+publisher: Erick Kieti   # the name Google Play shows as the developer; named on both pages as responsible (3 Dec 2026)

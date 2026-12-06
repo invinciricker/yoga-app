@@ -2,7 +2,9 @@
  * VideoPlayer: plays the video of a lesson, in place of its cover.
  *
  * It takes the "video" value from the content and looks at its provider:
- *   youtube  played with YouTube's own player inside a small web view;
+ *   youtube  played with YouTube's own player inside a small web view. The web view opens the
+ *            library's small page from OUR website (PLAYER_PAGE, Phase 11), not from the library
+ *            author's, and that page loads YouTube's player;
  *   file     not built yet (later phase): nothing is drawn.
  * It starts playing as soon as it appears (it only appears after the person pressed play),
  * keeps the screen awake while the video runs, and tells the lesson when the video cannot play and
@@ -15,6 +17,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import YoutubePlayer, { type YoutubeIframeRef } from 'react-native-youtube-iframe';
 
+import { PLAYER_PAGE } from '@/config';
 import { makeStyles } from '@/theme/ThemeProvider';
 
 import { size } from './sizes';
@@ -78,6 +81,8 @@ export function VideoPlayer({ video, seek, onError, onEnd }: VideoPlayerProps) {
           onChangeState={onChangeState}
           onError={onError}
           initialPlayerParams={{ rel: false, modestbranding: true }}
+          // Our copy of the library's page (site/player/), instead of lonelycpp.github.io.
+          baseUrlOverride={PLAYER_PAGE}
           webViewProps={{
             // The page itself could not load: no network, most of the time.
             onError,

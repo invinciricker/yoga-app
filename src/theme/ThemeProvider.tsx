@@ -17,7 +17,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { Platform, useColorScheme } from 'react-native';
 
 import { usePrefs } from '@/lib/prefs';
-import { isPreview } from '@/lib/variant';
+import { previewTools } from '@/lib/previewTools';
 
 import { asScheme, resolveScheme } from './scheme';
 import { onCover, palette, type Palette, type Scheme } from './tokens';
@@ -39,7 +39,7 @@ const themes: Record<Scheme, Theme> = {
 const ThemeContext = createContext<Theme>(themes.dark);
 
 /** Only the preview app and the web mirror obey ?scheme= in the address. */
-const canForce = isPreview || Platform.OS === 'web';
+const canForce = previewTools;
 
 /** On the web, the address can be read before the first drawing (no flash of the other theme). */
 function schemeInAddress(): Scheme | undefined {

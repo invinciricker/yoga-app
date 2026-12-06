@@ -14,13 +14,13 @@ import { useContent } from '@/content/store';
 import { useDays } from '@/day/store';
 import { sampleJournal } from '@/journal/sample';
 import { useJournal } from '@/journal/store';
-import { isPreview } from '@/lib/variant';
+import { previewTools } from '@/lib/previewTools';
 
 import { sampleProgress } from './sample';
 import { usePractice } from './store';
 
 /** The public app never shows sample progress. */
-export const canShowSample = isPreview || Platform.OS === 'web';
+export const canShowSample = previewTools;
 
 export function setSampleProgress(on: boolean): void {
   if (!canShowSample) return;

@@ -32,8 +32,14 @@
 //                      (Phase 7: a closing screen first, so the day shows a breath done)
 //   :wrote             a page of the journal counts as written today in the record of the day (only
 //                      the record: no words), so a closing screen offers no "Write a line about it?"
+//   :seen              the billboard was already seen today, so "/" opens on Today (Phase 11)
 // An address may carry its own query: /write?journal=gratitude&page=d13.
 // --both takes every route twice, dark and light.
+// --out <folder>   saves the pictures there instead of docs/screens/phase-<n>/ (Phase 11)
+// --store          Google Play's size (Phase 11): 1080 × 1920 (a 9:16 phone of 360 × 640, three
+//                  pixels to a point), PNG without transparency, nothing added. The content is what
+//                  the STORE app downloads (content.json, without drafts), not the preview's.
+//                  npm run store:shots (tools/store/shots.mjs) uses it.
 // Every picture except ":first" starts with the welcome already seen (as on a phone after the
 // first launch), so "/" shows Home.
 // Chrome is found through the environment variable CHROME_PATH.
@@ -46,20 +52,23 @@
 import { createReadStream } from 'node:fs';
 import { mkdir, readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
 // The same address as CONTENT_BASE in src/config.ts.
 const CONTENT_BASE = 'https://invinciricker.github.io/yoga-app/content/v1/';
 const contentDir = join(root, 'dist-site', 'content', 'v1');
-const [phase, ...rest] = process.argv.slice(2);
-const both = rest.includes('--both');
-const routes = rest
-  .filter((arg) => arg !== '--both')
-  .flatMap((arg) => (both ? [`${arg}:dark`, `${arg}:light`] : [arg]));
+const [phase, ...args] = process.argv.slice(2);
+const both = args.includes('--both');
+const store = args.includes('--store');
+const outAt = args.indexOf('--out');
+const outArg = outAt >= 0 ? args[outAt + 1] : undefined;
+const rest = args.filter((arg, i) => arg !== '--both' && arg !== '--store' && i !== outAt && i !== outAt + 1);
+const routes = rest.flatMap((arg) => (both ? [`${arg}:dark`, `${arg}:light`] : [arg]));
 
 if (!phase || routes.length === 0) {
   console.error('Usage: npm run shots -- <phase> <route> [<route>…]');
@@ -96,10 +105,13 @@ const server = createServer(async (req, res) => {
 await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const outDir = join(root, 'docs', 'screens', `phase-${phase}`);
+const outDir = outArg ? resolve(process.cwd(), outArg) : join(root, 'docs', 'screens', `phase-${phase}`);
+const shown = (file) => (file.startsWith(root) ? file.slice(root.length) : file);
 await mkdir(outDir, { recursive: true });
 
-const PHONE = { width: 390, height: 844, deviceScaleFactor: 2 };
+// Google Play's phone pictures: 9:16, 1080 × 1920 pixels (360 × 640 points, three pixels each).
+const STORE = { width: 360, height: 640, deviceScaleFactor: 3 };
+const PHONE = store ? STORE : { width: 390, height: 844, deviceScaleFactor: 2 };
 // 360 × 640 with everything 1.3 times larger: a 277 × 492 layout, drawn at the phone's pixels.
 const BIG_TEXT = 1.3;
 const BIG = { width: Math.round(360 / BIG_TEXT), height: Math.round(640 / BIG_TEXT), deviceScaleFactor: 2 * BIG_TEXT };
@@ -131,6 +143,7 @@ try {
     const clock = options.find((o) => /^at=\d\dh\d\d$/.test(o))?.slice(3);
     const before = options.find((o) => o.startsWith('before='))?.slice(7);
     const wrote = options.includes('wrote');
+    const seen = options.includes('seen');
     const name =
       (as ?? (route.replace(/^\/+|\/+$/g, '').replace(/[/?&=]+/g, '-') || 'home')) +
       (today ? '-today' : '') +
@@ -175,6 +188,14 @@ try {
         localStorage.setItem('ywm:days:v1', JSON.stringify([{ day, kind: 'write', ref: 'shots-page', minutes: 2, at: now.toISOString() }]));
       });
     }
+    if (seen) {
+      // Home showed its billboard earlier today, so it opens on Today (src/lib/billboard.ts).
+      await page.evaluateOnNewDocument(() => {
+        const now = new Date();
+        const two = (n) => String(n).padStart(2, '0');
+        localStorage.setItem('ywm:billboard-day:v1', JSON.stringify(`${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`));
+      });
+    }
     if (!first) {
       // The welcome was seen (the app keeps this under the same key in the browser's storage).
       await page.evaluateOnNewDocument(() => localStorage.setItem('ywm:welcome:v1', 'true'));
@@ -196,7 +217,10 @@ try {
     page.on('request', async (request) => {
       const url = request.url();
       if (!url.startsWith(CONTENT_BASE)) return request.continue();
-      const file = normalize(join(contentDir, decodeURIComponent(new URL(url).pathname.split('/content/v1/')[1] ?? '')));
+      let asked = decodeURIComponent(new URL(url).pathname.split('/content/v1/')[1] ?? '');
+      // The web preview asks for preview.json (drafts too); the store app reads content.json.
+      if (store && asked === 'preview.json') asked = 'content.json';
+      const file = normalize(join(contentDir, asked));
       if (offline || !file.startsWith(contentDir) || !(await isFile(file))) return request.abort();
       request.respond({
         status: 200,
@@ -247,12 +271,18 @@ try {
       await new Promise((r) => setTimeout(r, 600));
     }
 
-    const file = join(outDir, `${name}.jpg`);
+    const file = join(outDir, `${name}.${store ? 'png' : 'jpg'}`);
     // ":today": Today starts where the billboard (one phone window) ends.
     const clip = today ? await page.evaluate((top) => ({ x: 0, y: top, width: innerWidth, height: innerHeight - top }), viewport.height) : undefined;
-    await page.screenshot({ path: file, type: 'jpeg', quality: 85, clip });
+    if (store) {
+      // A PNG without its alpha channel: Google Play takes 24-bit PNG or JPEG, never transparency.
+      const png = await page.screenshot({ type: 'png', clip });
+      await sharp(png).removeAlpha().png().toFile(file);
+    } else {
+      await page.screenshot({ path: file, type: 'jpeg', quality: 85, clip });
+    }
     await context.close();
-    console.log(`saved docs/screens/phase-${phase}/${name}.jpg`);
+    console.log(`saved ${shown(file)}`);
   }
 } finally {
   await browser.close();

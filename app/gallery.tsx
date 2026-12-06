@@ -13,6 +13,8 @@
  * Phase 10: "Nudge me in a minute" (one nudge, today's words, 60 seconds ahead, whatever the
  * candles, so the owner can test it on the phone), and Today's card and You's Notifications in
  * their states, drawn from props.
+ * Phase 11: the store app has no gallery. Its address still exists there (a link from outside could
+ * name it), so the page itself sends anyone in the store app to Home (src/lib/PreviewOnly.tsx).
  */
 import { useRouter } from 'expo-router';
 import { ArrowRight, Bookmark, ChevronDown, ChevronLeft, Feather, House, MapPin, Moon, PenLine, Play, Wind } from 'lucide-react-native';
@@ -33,6 +35,7 @@ import { useDays } from '@/day/store';
 import type { DotQuestion, DotsRow } from '@/journal/dots';
 import type { Answer } from '@/journal/types';
 import { longDate } from '@/lib/billboard';
+import { PreviewOnly } from '@/lib/PreviewOnly';
 import { DIM_LIGHT } from '@/meditate/session';
 import { DEFAULT_TIME, notificationsAvailable, timeText, tryNudge } from '@/notifications';
 import { setSampleProgress } from '@/practice/demo';
@@ -237,6 +240,15 @@ function Block({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default function GalleryScreen() {
+  // Never in the store app, whatever the address (previewTools.test.ts checks this).
+  return (
+    <PreviewOnly>
+      <Gallery />
+    </PreviewOnly>
+  );
+}
+
+function Gallery() {
   const [choice, setChoice] = useState<Choice>('system');
   const page = <GalleryPage choice={choice} onChoose={setChoice} />;
   return choice === 'system' ? page : <ThemeScope scheme={choice}>{page}</ThemeScope>;

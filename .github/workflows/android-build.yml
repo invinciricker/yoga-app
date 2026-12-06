@@ -1,7 +1,9 @@
 # ANDROID BUILD
 # When it runs: only by hand. On GitHub: Actions → "Android build" → "Run workflow" → choose:
 #   preview     the test app "Yoga (preview)", installed from the link on this run's Summary page
-#   production  the real app for Google Play (see docs/PLAY-STORE.md first)
+#   production  the real app for Google Play (see docs/PLAY-STORE.md first). It first runs the
+#               release check (npm run release:check, Phase 11): if that fails, no build is asked
+#               for, the run shows a red cross, and its last line says what to fix. Preview skips it.
 # What it does: asks Expo to build the Android app, then writes the link to the build's page on
 #   the run's Summary page (click the run, the link is at the bottom of the page that opens).
 #   A build never changes the app on your phone by itself: open the link on the phone and install.
@@ -54,6 +56,11 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
       - if: steps.token.outputs.present == 'yes'
         run: npm ci
+      - name: The release check (production only)
+        # Is this ready for the store? Six steps, stopping at the first that fails with one plain
+        # sentence (tools/release/check.ts). Until Maria's real lessons are in, it stops on the samples.
+        if: steps.token.outputs.present == 'yes' && inputs.profile == 'production'
+        run: npm run release:check
       - name: Ask Expo to build the app
         id: build
         if: steps.token.outputs.present == 'yes'

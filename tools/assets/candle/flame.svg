@@ -1,0 +1,14 @@
+<!-- The candle: the flame alone, transparent, inside Android's safe zone (adaptive foreground). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="flame" cx="512" cy="612" r="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6DC"/>
+      <stop offset="0.38" stop-color="#F3D592"/>
+      <stop offset="1" stop-color="#E3B45E"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(0 24)">
+    <path d="M548 262 C 560 336 640 404 640 556 A 128 128 0 0 1 384 556 C 384 470 430 420 472 380 C 506 348 540 318 548 262 Z" fill="url(#flame)"/>
+    <path d="M528 470 C 534 512 568 540 568 598 A 56 56 0 0 1 456 598 C 456 556 478 532 498 512 C 514 496 526 488 528 470 Z" fill="#FFFBEE" opacity="0.88"/>
+  </g>
+</svg>

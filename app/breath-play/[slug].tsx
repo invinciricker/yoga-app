@@ -24,7 +24,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, Platform } from 'react-native';
+import { AppState, BackHandler } from 'react-native';
 import { cancelAnimation, Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import type { BreathExercise } from '../../shared/content-schema';
@@ -54,7 +54,7 @@ import { useContent } from '@/content/store';
 import { firm, success, tick } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { routes } from '@/lib/nav';
-import { isPreview } from '@/lib/variant';
+import { previewTools } from '@/lib/previewTools';
 import { strings } from '@/strings';
 import { useDarkTop } from '@/theme/statusBar';
 import { ThemeScope } from '@/theme/ThemeProvider';
@@ -100,7 +100,7 @@ function BreathPlay() {
   const minutes: Length = (LENGTHS as readonly number[]).includes(asked) ? (asked as Length) : DEFAULT_LENGTH;
   // &show=<ms>: a frozen moment, to check the look (preview app and web only).
   const shown = Number(params.show);
-  const show = (isPreview || Platform.OS === 'web') && params.show !== undefined && Number.isFinite(shown) && shown >= 0 ? shown : undefined;
+  const show = previewTools && params.show !== undefined && Number.isFinite(shown) && shown >= 0 ? shown : undefined;
   return <Session key={`${exercise.slug}-${minutes}-${show ?? ''}`} exercise={exercise} minutes={minutes} show={show} />;
 }
 

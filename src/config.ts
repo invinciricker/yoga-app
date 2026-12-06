@@ -22,6 +22,17 @@ export const CONTENT_FILE = variant === 'preview' ? 'preview.json' : 'content.js
 /** The full address of the file the app downloads. */
 export const CONTENT_URL = CONTENT_BASE + CONTENT_FILE;
 
+/**
+ * The small page that holds YouTube's player inside the app (Phase 11): a copy of the page of
+ * react-native-youtube-iframe 2.4.1, served from our own website (site/player/), so that the
+ * privacy page's "GitHub Pages" is ours and not the library author's. The phone's player passes it
+ * to the library as baseUrlOverride (src/ui/VideoPlayer.tsx). The web preview has its own player.
+ *
+ * PERMANENT ONCE THE APP IS IN THE STORE, like CONTENT_BASE: never move or delete
+ * site/player/iframe_v2.html, or videos stop playing in the versions people already have.
+ */
+export const PLAYER_PAGE = 'https://invinciricker.github.io/yoga-app/player/iframe_v2.html';
+
 /** How long the app waits for the download before it keeps working from its saved copy. */
 export const CONTENT_TIMEOUT_MS = 6000;
 

@@ -17,13 +17,13 @@ import { create } from 'zustand';
 
 import { enabled as backendEnabled } from '@/backend/state';
 import { readJson, storageKeys, writeJson } from '@/lib/storage';
-import { isPreview } from '@/lib/variant';
+import { previewTools } from '@/lib/previewTools';
 
 import { DEFAULT_TIME, validTime, type NudgeTime } from './plan';
 import type { Permission } from './types';
 
 /** The public app never uses the fake. */
-export const canUseFake = isPreview || Platform.OS === 'web';
+export const canUseFake = previewTools;
 
 export type NotifyMemory = {
   answered: boolean;
