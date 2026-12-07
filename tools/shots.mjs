@@ -67,7 +67,8 @@ const both = args.includes('--both');
 const store = args.includes('--store');
 const outAt = args.indexOf('--out');
 const outArg = outAt >= 0 ? args[outAt + 1] : undefined;
-const rest = args.filter((arg, i) => arg !== '--both' && arg !== '--store' && i !== outAt && i !== outAt + 1);
+// Without --out, outAt is -1: its "next" would be the first route, which must stay.
+const rest = args.filter((arg, i) => arg !== '--both' && arg !== '--store' && (outAt < 0 || (i !== outAt && i !== outAt + 1)));
 const routes = rest.flatMap((arg) => (both ? [`${arg}:dark`, `${arg}:light`] : [arg]));
 
 if (!phase || routes.length === 0) {
