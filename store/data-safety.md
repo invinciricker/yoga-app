@@ -1,12 +1,12 @@
 # What leaves the phone: an audit for Google Play's Data safety form
 
-Written by Claude Code on 6 Dec 2026 (Phase 11), from the code of this branch: version 1.0.0, the **production** variant (the store app). It says what the app sends, when, and to whom, and nothing else. The architect rewrites "Data safety" in `docs/PLAY-STORE.md` from it for Phase 13. Where the two differ, this audit is right until then.
+Written by Claude Code on 6 Dec 2026 (Phase 11), from the code of this branch: version 1.0.0, the **production** variant (the store app). Updated on 7 Dec 2026 for Phase 12 (version 1.1.0): what the teacher posts (item 8), and the camera and the microphone, blocked. It says what the app sends, when, and to whom, and nothing else. The architect rewrites "Data safety" in `docs/PLAY-STORE.md` from it for Phase 13. Where the two differ, this audit is right until then.
 
 How it was checked: every `fetch`, every library that talks to a server (`@supabase/supabase-js`, `expo-notifications`, `react-native-youtube-iframe`, `expo-updates`), every outside address in `src/` and `app/`, the manifests made by `npx expo prebuild` for both variants, and the player's page loaded in Chrome (Phase 11, section 4).
 
 ## In short
 
-Nothing leaves the phone until the person does one of these four things: **opens the app** (the content is downloaded), **plays a video** (YouTube), **answers "How did that feel?"** (the answer goes to the database), or **switches on news from Maria** (a notification address). Nothing is sent for the candles, the saved lessons, the breathing, the sittings or the journal. No name, no email address (except Maria's own sign-in, below), no location, no contacts, no photos, no advertising ID, no analytics, no crash reports.
+Nothing leaves the phone until the person does one of these four things: **opens the app** (the content is downloaded), **plays a video** (YouTube), **answers "How did that feel?"** (the answer goes to the database), or **switches on news from Maria** (a notification address). Nothing is sent for the candles, the saved lessons, the breathing, the sittings or the journal. No name, no email address (except Maria's own sign-in, below), no location, no contacts, no photos (except those Maria chooses to post, below), no advertising ID, no analytics, no crash reports.
 
 ## Everything that leaves the phone
 
@@ -19,6 +19,7 @@ Nothing leaves the phone until the person does one of these four things: **opens
 | 5 | **Delete my data**: a request to delete every answer and notification address of this random id. | When the person presses Delete, or later if offline. | **Supabase**. | Nothing is kept. |
 | 6 | **The notification address** (news from Maria): Firebase gives the phone a token; the app sends it to Expo, which answers with an Expo push token; the app sends that to the database with the platform (`android`) and the same random id. To Expo the library also sends a random **installation id** of its own (made by `expo-notifications`, kept on the phone), the package name, the Firebase token and our Expo project id. While news stays on, each launch asks Firebase again and sends a changed token to Expo. | Only once the person switches on **News from Maria** (You → Notifications, or Today's card). Firebase is asleep until then (`firebase_messaging_auto_init_enabled` = false). Switching off tells the database (address switched off, deleted within a day) and makes Firebase forget the phone. | **Firebase Cloud Messaging (Google)** and **Expo's push service**, then **Supabase**. | Firebase and Expo: under their policies. The database: until news is switched off (a day), Delete my data, or Google reports the address dead. |
 | 7 | **Maria's sign-in** (You → Teacher sign in, at the very bottom; students never need it): her email address and password, then her session; then the totals she reads. | Only when someone signs in as a teacher. Accounts are made by the owner in Supabase, never in the app. | **Supabase Auth**. | Her teacher account, until the owner removes it. |
+| 8 | **What the teacher posts** (Phase 12; You → Your posts, only with a teacher's sign-in): the words of her lessons, tips, notes and page, the YouTube links she pastes, and the photos she chooses, drawn again on the phone (1600 pixels at most, the hidden details such as the GPS position left behind) and stripped again on the server. | Only when a signed-in teacher presses Publish or Save. | **Supabase** (the Edge Function `teacher-post`), which writes them to **GitHub** (the app's public repository); **GitHub Pages** then publishes them for everyone. | Public, as the app's content, in the repository and its history. |
 
 What the app does **not** send: the record of the day (candles, lessons done, breaths, sittings), saved lessons, the journal (free pages and guided journals, never even counted), settings, the daily nudge (planned on the phone), the time of the nudge. **Export my journal** hands the text to the app the person picks, through Android's share sheet; the app itself sends nothing.
 
@@ -33,7 +34,7 @@ What the app does **not** send: the record of the day (candles, lessons done, br
 
 ## Permissions of the production build
 
-From `npx expo prebuild --platform android` with `APP_VARIANT=production`, 6 Dec 2026 (the preview build is the same). The app's own manifest:
+From `npx expo prebuild --platform android` with `APP_VARIANT=production`, 6 Dec 2026, and again on 7 Dec 2026 for 1.1.0 (the preview build is the same). The app's own manifest:
 
 | Permission | Why |
 |---|---|
@@ -42,6 +43,7 @@ From `npx expo prebuild --platform android` with `APP_VARIANT=production`, 6 Dec
 | `VIBRATE` | The ticks in the hand during a breath or a sitting. |
 | `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW` | **Removed** (`tools:node="remove"`; Expo's template asks for them, the app never uses them). |
 | `com.google.android.gms.permission.AD_ID` | **Removed**, as above. |
+| `CAMERA`, `RECORD_AUDIO` | **Removed** (Phase 12: `expo-image-picker` asks for them; the app only chooses photos with Android's photo picker, which needs no permission, and never takes one or records). |
 
 Added when Gradle merges the libraries' manifests (not run here: no Android SDK in the cloud session; from the libraries' own manifests and Google's documentation): `POST_NOTIFICATIONS` (Android 13 and later ask the person, only when they switch a notification on) and `RECEIVE_BOOT_COMPLETED` (planned nudges survive a restart), both from `expo-notifications`; `WAKE_LOCK`, `ACCESS_NETWORK_STATE` and `com.google.android.c2dm.permission.RECEIVE` from Firebase's messaging library; `WAKE_LOCK` and `ACCESS_NETWORK_STATE` from Google's media libraries in `expo-audio`. No microphone, no camera, no location, no contacts, no exact alarms, no foreground service.
 
