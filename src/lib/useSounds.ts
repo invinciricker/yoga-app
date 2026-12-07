@@ -1,7 +1,8 @@
 /**
- * The players' sounds (assets/sounds/, made by `npm run sounds`): Breathe's tones at every step in
- * and out and its bell (docs/phases/phase-7.md, section 7), Meditate's bell and chime (Phase 8).
- * Each player asks for the sounds it needs (useBreathSounds, useSitSounds).
+ * The players' sounds (assets/sounds/, made by `npm run sounds`): Breathe's long breath sounds, one
+ * for each length of a step in or out, and its bell (docs/phases/phase-7.md, section 7, and the
+ * owner's ask of 7 Dec 2026), Meditate's bell and chime (Phase 8). Each player asks for the sounds
+ * it needs (useBreathSounds, useSitSounds).
  *
  * They MIX with the person's own music (nothing of theirs is paused or lowered), follow the media
  * volume, and never play once the player is left: the players are made when the player screen opens
@@ -15,21 +16,16 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-export type SoundName = 'in' | 'out' | 'bell' | 'chime';
+import { soundFiles, type SoundName } from './soundFiles';
 
-/** The files, bundled inside the app. */
-// require(): Metro bundles the file and gives a number that stands for it.
-const files: Record<SoundName, number> = {
-  in: require('../../assets/sounds/in.wav'),
-  out: require('../../assets/sounds/out.wav'),
-  bell: require('../../assets/sounds/bell.wav'),
-  chime: require('../../assets/sounds/chime.wav'),
-};
+export type { SoundName };
+
 /** How long the bell sounds (assets/sounds/bell.wav), with a little to spare. */
 const BELL_MS = 4500;
 
 export type PlayerSounds = {
-  play: (name: SoundName) => void;
+  /** Plays a sound from its start, or from `fromSeconds` into it (a breath resumed mid-step). */
+  play: (name: SoundName, fromSeconds?: number) => void;
   stopAll: () => void;
   /** The bell of the end: played now, and left to ring on after the player closes. */
   ringOut: () => void;
@@ -51,7 +47,7 @@ export function usePlayerSounds(names: readonly SoundName[]): PlayerSounds {
     const made: Partial<Record<SoundName, AudioPlayer>> = {};
     for (const name of names) {
       try {
-        made[name] = createAudioPlayer(files[name]);
+        made[name] = createAudioPlayer(soundFiles[name]);
       } catch {
         // This sound cannot be prepared here: the others still play.
       }
@@ -77,12 +73,13 @@ export function usePlayerSounds(names: readonly SoundName[]): PlayerSounds {
     };
   }, [names]);
 
-  const play = useCallback((name: SoundName) => {
+  const play = useCallback((name: SoundName, fromSeconds = 0) => {
     const player = players.current[name];
     if (!player) return;
     try {
-      // From the start each time: a tone may still be fading from the step before.
-      void player.seekTo(0).catch(() => {});
+      // From the start (or the moment asked) each time: the same sound may still be ending from
+      // an earlier step, or may have played to its end already.
+      void player.seekTo(fromSeconds).catch(() => {});
       player.play();
     } catch {
       // A sound that will not play never stops the pacer.

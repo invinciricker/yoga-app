@@ -9,7 +9,9 @@
  *     and nothing ever drifts. The minutes are rounded up to whole rounds.
  *   AT EACH STEP. The disc is sent to the step's end size, eased, over exactly the time left in the
  *     step (on the UI thread); a light tick in the hand, a firmer one at the start of a breath in
- *     (Vibration); the higher tone at a step in, the lower at a step out (Sound). Nothing on a hold.
+ *     (Vibration); a long breath sound in or out that lasts the whole step and grows softer as it
+ *     goes (Sound; src/breathe/sounds.ts). Nothing on a hold. After a pause, or when Sound is
+ *     switched on mid-step, the breath sound starts from where the step is, never from its top.
  *   SETTLE IN about five seconds first, with a bell (Sound). At the END: the bell, a success tick,
  *     then, after a breath of rest, the closing screen in its place.
  *   PAUSE: a tap anywhere, the pause button, Android's back button, or leaving the app (a call, the
@@ -47,6 +49,7 @@ import {
   type Moment,
 } from '@/breathe/session';
 import { useBreathe } from '@/breathe/settings';
+import { breathSoundOf, soundStartAt } from '@/breathe/sounds';
 import { useBreathSounds } from '@/breathe/useSounds';
 import { roundInShort, stepWay, stepWord } from '@/breathe/words';
 import { slugsForStaticPages } from '@/content/load';
@@ -109,9 +112,8 @@ function Session({ exercise, minutes, show }: { exercise: BreathExercise; minute
   const reduce = useReduceMotion();
   const sound = useBreathe((s) => s.sound);
   const setSettings = useBreathe((s) => s.set);
-  const sounds = useBreathSounds();
-
   const [plan] = useState(() => planOf(exercise.steps, minutes));
+  const sounds = useBreathSounds(plan.steps);
   const clock = useRef<Clock>(show === undefined ? startClock(now()) : { before: show, since: null });
   const [moment, setMoment] = useState<Moment>(() => momentAt(plan, show ?? 0));
   const [running, setRunning] = useState(show === undefined);
@@ -124,6 +126,9 @@ function Session({ exercise, minutes, show }: { exercise: BreathExercise; minute
 
   // What has been done for which step, so a resume in the middle of a step never ticks twice.
   const cuedFor = useRef('');
+  // The step whose breath sound is playing: emptied when the sound stops (a pause, Sound off), so
+  // that the step's sound starts again from where the step is.
+  const soundFor = useRef('');
   // The end happens once: its bell, its tick, and one timer to the closing screen (kept until then).
   const ending = useRef(false);
   const toClosing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -168,11 +173,16 @@ function Session({ exercise, minutes, show }: { exercise: BreathExercise; minute
         }
       } else if (m.phase === 'step') {
         const key = `${m.round}.${m.index}`;
-        // The cues of a new step: ticks in the hand, a tone.
+        // The cues of a new step: ticks in the hand.
         if (cuedFor.current !== key) {
           cuedFor.current = key;
           if (settings().vibration) (m.breathStarts ? firm : tick)();
-          if (settings().sound && m.step.do !== 'hold') sounds.play(m.step.do);
+        }
+        // The step's breath sound, from its start, or from where the step is after a pause.
+        if (soundFor.current !== key && settings().sound) {
+          soundFor.current = key;
+          const name = breathSoundOf(m.step);
+          if (name) sounds.play(name, soundStartAt(ms - m.startMs));
         }
         // The disc, to this step's end size, eased, over the time left in the step.
         if (discFor.current !== key && !reduceNow.current) {
@@ -210,6 +220,7 @@ function Session({ exercise, minutes, show }: { exercise: BreathExercise; minute
     discFor.current = '';
     lineRuns.current = false;
     sounds.stopAll();
+    soundFor.current = '';
     setRunning(false);
     setFrozen(false);
     setMoment(momentAt(plan, clockMs(clock.current, now())));
@@ -263,6 +274,8 @@ function Session({ exercise, minutes, show }: { exercise: BreathExercise; minute
     const on = !sound;
     setSettings({ sound: on });
     if (!on) sounds.stopAll();
+    // On again: the step's sound comes in from where the breath is, at the next second of the count.
+    soundFor.current = '';
   };
   const stepWords = moment.phase === 'step' ? exercise.steps[moment.index] : undefined;
   const state: StageState =

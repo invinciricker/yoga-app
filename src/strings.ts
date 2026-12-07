@@ -371,7 +371,7 @@ export const strings = {
     lengthLabel: (minutes: number) => (minutes === 1 ? '1 minute' : `${minutes} minutes`),
     begin: 'Begin',
     sound: 'Sound',
-    soundLine: 'A soft tone at each breath, a bell to begin and to end.',
+    soundLine: 'The sound of air with each breath, a bell to begin and to end.',
     vibration: 'Vibration',
     vibrationLine: 'A light tick in the hand at each change.',
     why: 'Why this works',
