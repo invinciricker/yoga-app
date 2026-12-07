@@ -49,6 +49,14 @@
       "licence": "MIT License"
     },
     {
+      "name": "expo-image-manipulator",
+      "licence": "MIT License"
+    },
+    {
+      "name": "expo-image-picker",
+      "licence": "MIT License"
+    },
+    {
       "name": "expo-keep-awake",
       "licence": "MIT License"
     },
