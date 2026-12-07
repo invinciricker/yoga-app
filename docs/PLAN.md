@@ -101,6 +101,7 @@ After version 1: `docs/phases/later.md`.
 - **29 Nov 2026** · Phase 8 briefed: Meditate, over the air on the 0.2.0 build (a timer, and guided sittings in silence until Maria records). See "Decisions (29 Nov 2026)" in `docs/V2.md`.
 - **30 Nov 2026** · Phase 9 briefed: the answers reach Maria's totals through Supabase, over the air on the 0.2.0 build. The owner sets up Supabase first (`docs/OWNER-SETUP.md`). See "Decisions (30 Nov 2026)" in `docs/V2.md`.
 - **3 Dec 2026** · Phase 11 briefed: ready for the store without Google (the candle icon, the store folder, the web pages, a release check, version 1.0.0). Google Play becomes Phase 13, after Maria posts from her phone (Phase 12). The name, the account, the publisher and the contact are decided. See "Decisions (3 Dec 2026)" in `docs/V2.md`.
+- **7 Dec 2026** · Phase 12 built without a brief, at the owner's request: Maria posts lessons, tips, notes, photos and her page from her phone, live at once, with no approval. A new build (1.1.0), for the photos. See "Decisions (7 Dec 2026)" in `docs/V2.md` and `docs/phases/phase-12.md`.
 - **30 Nov 2026, afternoon** · Phase 10 briefed: notifications, with a new build (0.3.0). The package name stays `com.yogawithmaria.app`; news from Maria is sent by day in Nairobi time, where most of the students live. The owner sets up Firebase first (`docs/OWNER-SETUP.md`). See "Decisions (30 Nov 2026, afternoon)" in `docs/V2.md`.
 
 ## Decisions waiting for the owner

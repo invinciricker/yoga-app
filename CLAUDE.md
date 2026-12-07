@@ -71,8 +71,8 @@ My message names the phase. If it does not, build the first phase that "State" d
 8. Meditate: the timer and guided sittings, in silence until Maria records. Over the air, on the 0.2.0 build. Done.
 9. Feedback reaches Maria: the answers go online, Maria's sign-in and her totals, Delete my data online, the keepalive. Over the air, on the 0.2.0 build. Done.
 10. Notifications: one daily nudge, and a nudge when Maria posts. A new build (0.3.0). Done.
-11. Ready for the store: the real icon, the store's pictures and texts, the web pages Google asks for, a release check. A new build (1.0.0). Brief ready.
-12. Maria posts from her phone. Planned over the air, on the 1.0.0 build.
+11. Ready for the store: the real icon, the store's pictures and texts, the web pages Google asks for, a release check. A new build (1.0.0). Done.
+12. Maria posts from her phone: lessons, tips, notes, photos and her page, live at once; her yes to the drafts. A new build (1.1.0), for the photos (7 Dec 2026). Done.
 13. Google Play: the developer account, the forms, the tests, then public. Last, by the owner's choice (3 Dec 2026).
 
 A phase has a brief only once the architect has written it, one or two phases ahead, when the owner asks. Later (`docs/phases/later.md`): our own video and audio hosting with offline downloads, iPhone.

@@ -304,6 +304,18 @@ Paragraphs, `## Heading` and `### Smaller heading`, **bold**, *italic*, [links](
 - Content merged into `main` is live for everyone a few minutes later (GitHub Pages keeps files for about ten minutes; the app also keeps its own copy and refreshes it at launch).
 - To take something down: set `draft: true`, or delete its folder. Nothing on people's phones breaks: the app ignores progress filed under a slug it no longer finds.
 
+## Posts from the phone (Phase 12)
+
+From the 1.1.0 build, Maria writes lessons, tips, notes and her page from the app (**You → Your posts**). A Supabase Edge Function (`supabase/functions/teacher-post/`) writes the same files this page describes and commits them to `main`, each commit ending "(from the app)". What it writes:
+
+- **A lesson**: `lesson.md` with `title`, `summary`, `published` (today in Nairobi, for a new one), `level`, `minutes`, `focus`, `video` (YouTube), `props`, `flow`, `note`, `notify` (a new one, if she asked), and `cover` (`cover.jpg`) with `coverAlt`. Its text becomes the Markdown body.
+- **A tip or a note**: `entry.md` with `kind`, `title`, `summary`, `published`, `quote`, `notify`, `cover` and `coverAlt`.
+- **Her page**: `studio.md` with every field of "Maria's page", and `portrait.jpg` with `portraitAlt`.
+- **Her yes to a draft**: the line `draft: true` removed from a breathing exercise or a sitting.
+- **Taken away**: the folder deleted, and the lesson's slug removed from the notes that pointed to it.
+
+It keeps what the phone does not manage (`series`, `order`, `aura`, `featured`, `related`, a draft's `draft`). Her words are escaped, so they never turn into Markdown by accident; a post written by hand keeps its headings and bold unless she rewrites its text. `sample: true` goes only when the text is rewritten. A content session must start from the newest `main`: she may have posted since.
+
 ## What the app receives (for Claude Code)
 
 The build (`tools/content/build.ts`, Phase 1) writes `content/v1/content.json` and `content/v1/preview.json`, both shaped as `contentFile` in `shared/content-schema.ts`, and `content/v1/media/`. Specification:
@@ -319,5 +331,6 @@ The build (`tools/content/build.ts`, Phase 1) writes `content/v1/content.json` a
    Guided sittings (Phase 8) go under the key `meditations`, sorted by `order` then slug, with each line's `at` in whole seconds (`"1:30"` → `90`), `posture` filled in, and `how` and `why.text` turned into blocks; drafts in `preview.json` only.
 7. Print a summary: counts, the list of drafts, the list of samples. With `--release`, exit with an error if any sample remains.
 8. Warn when `content.json` is larger than 400 KB: it is time to ask the architect about splitting it.
+9. (Phase 12) A lesson, a journal entry or the page marked `sample: true` carries `sample: true` in both files, so the teacher's "Your posts" can label it "Example". Optional: an older app ignores it.
 
 `tools/content/check.ts` does steps 1 and 2 only, fast, for `npm run check`.

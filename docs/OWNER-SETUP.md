@@ -73,10 +73,24 @@ The package name stays `com.yogawithmaria.app` (you decided on 30 Nov 2026), and
 
 The publisher's name and the contact email are already decided (3 Dec 2026) and written in the brief.
 
+## Before Phase 12: two keys, Maria's sign-in, the new build
+
+Added by Claude Code on 7 Dec 2026, with Phase 12 (`docs/phases/phase-12.md`). About 15 minutes on a computer. Free: never enter a card. Do steps 1 and 2 yourself, in tabs **you** opened (Ctrl+T), and never paste these keys in a chat.
+
+1. **A GitHub key that can write the content, and nothing else.** github.com → your picture (top right) → **Settings** → **Developer settings** (bottom of the left column) → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+   - Token name: `teacher-post`. Expiration: **No expiration** (or the longest offered; write the date in your note, posting stops that day until you make a new one).
+   - Resource owner: `invinciricker`. Repository access: **Only select repositories** → `yoga-app`.
+   - Permissions → **Repository permissions** → **Contents**: **Read and write** (nothing else).
+   - **Generate token** → copy it. Then github.com → `yoga-app` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** → name `CONTENT_WRITE_TOKEN` → paste → **Add secret**.
+2. **A Supabase key that can put the function online.** supabase.com/dashboard → your picture or **Account** (top right) → **Access Tokens** → **Generate new token**, named `github-actions` → copy it. Then on GitHub, as above: **New repository secret** → name `SUPABASE_ACCESS_TOKEN` → paste → **Add secret**.
+3. **Put the function online.** Merging the Phase 12 pull request does it by itself once both secrets are there. If you added them after merging: GitHub → `yoga-app` → **Actions** → **Teacher posting** → **Run workflow** → **Run workflow**. A green tick means posting works. Without the secrets it says "Skipped" (no red cross), and the app's posting says it is not switched on yet.
+4. **Maria's teacher sign-in**, if she has none yet: "Before Phase 9", steps 6 and 7, with the email she sent you (her private one, from her guide's "My page in the app") and a password you give her privately (in person, or on the phone). The same account reads "How lessons felt" and posts.
+5. **The new build, 1.1.0.** GitHub → `yoga-app` → **Actions** → **Android build** → **Run workflow** → **preview** → **Run workflow**. When Expo has finished (open the link on the run's Summary page and refresh it), open that link **on your phone** and install over the old app. Send Maria the same link: she installs it on her phone the same way (Android asks once to allow installing from her browser).
+
 ## Before Phase 13: Google Play
 
 Everything is in `docs/PLAY-STORE.md`.
 
 ## If a key leaks
 
-A key pasted in a chat, a screenshot or a commit is burnt. Replace it: Expo → Access tokens → revoke and create a new one, then update the GitHub secret. Supabase → Project Settings → API Keys → create a new secret key, put it in the GitHub secret, then delete the old one. The Firebase key: Firebase → Project settings → Service accounts → generate a new private key, upload it on expo.dev (step 5 above), then remove the old one in Google Cloud (IAM → Service accounts → the account → Keys). The publishable key and the project address are public by design and need no care.
+A key pasted in a chat, a screenshot or a commit is burnt. Replace it: Expo → Access tokens → revoke and create a new one, then update the GitHub secret. Supabase → Project Settings → API Keys → create a new secret key, put it in the GitHub secret, then delete the old one. The Firebase key: Firebase → Project settings → Service accounts → generate a new private key, upload it on expo.dev (step 5 above), then remove the old one in Google Cloud (IAM → Service accounts → the account → Keys). The two keys of Phase 12: delete the token (GitHub → Settings → Developer settings → Fine-grained tokens; Supabase → Account → Access Tokens), make a new one as in "Before Phase 12", replace the GitHub secret, then run **Teacher posting** by hand. The publishable key and the project address are public by design and need no care.

@@ -54,7 +54,7 @@ app/                      screens (Expo Router). The file name is the address.
   series/[slug].tsx       a series            (Phase 1)
   journal/[slug].tsx      a tip or a note     (Phase 1)
   me/…                    My practice, settings, about (Phases 2 and 3)
-  teacher/…               Maria's sign-in and totals (Phase 9)
+  teacher/…               Maria's sign-in and totals (Phase 9); Your posts and its forms (Phase 12)
   gallery.tsx             every part of src/ui on one page, for checking the look
 src/
   theme/tokens.ts         PROTECTED. Colours, type, spacing, motion.
@@ -66,13 +66,14 @@ src/
   practice/               progress, streaks, saved lessons: pure logic + storage (Phase 3)
   backend/                the ONLY folder that talks to Supabase            (Phase 9)
   notifications/          permission, token, reminders                      (Phase 10)
+  posting/                the teacher's forms, photos, what is on its way   (Phase 12)
 shared/content-schema.ts  PROTECTED. The content contract, used by tools and by the app.
 content/                  the lessons, journal, studio page (docs/CONTENT.md)
 tools/content/            the content build and check (Node + TypeScript)   (Phase 1)
 tools/notify/             sends notifications after a content publish       (Phase 10)
 site/                     the small public website: landing, privacy, deleting your data, the video player's page (Phase 11)
 store/                    what Google Play asks for: the icon, the feature graphic, the texts, the data-safety audit (Phase 11)
-supabase/                 the migration and its test
+supabase/                 the migration and its test; functions/teacher-post/, the teacher's posts (Phase 12)
 docs/                     PROTECTED, except TECH.md and screens/
 ```
 
@@ -101,6 +102,7 @@ Formats: `docs/CONTENT.md`. The contract: `shared/content-schema.ts`.
 - **Delete my data**: `rpc('delete_my_data')` with the student session, then the student signs out. Owed and finished later when the phone is offline.
 - **Config**: `src/config.ts` holds the Supabase address and publishable key, both public. Both empty means every backend feature is hidden and the app behaves as in Phase 8. The tests run on a fake backend.
 - **Sleeping**: a free Supabase project pauses after about a week with too little activity. The "Keep Supabase awake" workflow calls `ping` twice a week. GitHub switches scheduled workflows off after 60 days without any change to the repository (it sends an email first): Actions → the workflow → Enable workflow.
+- **Posting (Phase 12)**: the teacher's posts go to the Edge Function `teacher-post`, which checks her sign-in (`is_teacher()`), checks the post against `supabase/functions/teacher-post/lib/contract.ts` (the app imports the same file), and commits the files of `content/` to `main` through GitHub's API with a fine-grained token kept in Supabase's secrets. The function holds the only key that can write the repository; the app holds none. The "Teacher posting" workflow deploys it. Its tests run in Jest (`tools/posting/`); the code runs on Deno.
 - **Keys**: Supabase names its keys "publishable" (`sb_publishable_…`, public) and "secret" (`sb_secret_…`, acts as the `service_role`; only ever in a GitHub secret, from Phase 10). The old `anon` and `service_role` keys are being retired (Supabase's dashboard said "early 2027" on 30 Nov 2026): never use them.
 
 ## Notifications (from Phase 10)
