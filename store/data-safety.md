@@ -38,7 +38,7 @@ From `npx expo prebuild --platform android` with `APP_VARIANT=production`, 6 Dec
 | Permission | Why |
 |---|---|
 | `INTERNET` | The content, videos, answers, notification address. |
-| `MODIFY_AUDIO_SETTINGS` | `expo-audio`: the bells and tones of Breathe and Meditate. |
+| `MODIFY_AUDIO_SETTINGS` | `expo-audio`: the bells and breath sounds of Breathe and Meditate. |
 | `VIBRATE` | The ticks in the hand during a breath or a sitting. |
 | `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW` | **Removed** (`tools:node="remove"`; Expo's template asks for them, the app never uses them). |
 | `com.google.android.gms.permission.AD_ID` | **Removed**, as above. |
