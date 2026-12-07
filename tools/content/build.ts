@@ -109,6 +109,8 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       summary: data.summary,
       published: data.published,
       ...(data.draft ? { draft: true } : {}),
+      // Phase 12: "Your posts" labels the examples, so the teacher knows what to make her own.
+      ...(data.sample ? { sample: true } : {}),
       level: data.level,
       minutes: data.minutes,
       focus: data.focus,
@@ -135,6 +137,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       summary: data.summary,
       published: data.published,
       ...(data.draft ? { draft: true } : {}),
+      ...(data.sample ? { sample: true } : {}),
       cover: await cover(dir, data),
       aura: data.aura ?? auraForSlug(slug),
       quote: data.quote,
@@ -170,6 +173,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
     location: s.location,
     pricing: s.pricing,
     contact: s.contact,
+    ...(s.sample ? { sample: true } : {}),
     body: await blocks(loaded.studio.dir, loaded.studio.body),
   };
 

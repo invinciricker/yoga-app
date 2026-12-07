@@ -18,6 +18,8 @@
 import { useContent } from '@/content/store';
 import type { Difficulty, Feeling } from '@/practice/types';
 
+import type { PostRequest } from '../../supabase/functions/teacher-post/lib/contract.ts';
+
 import { normalizeStats, type LessonTotals } from './totals';
 import type { Driver, Outcome, ReactionRow } from './types';
 
@@ -120,12 +122,14 @@ export type FakeWorld = {
   waiting: number;
   /** The invented answers are part of the totals (off in some tests). */
   invented: boolean;
+  /** What the teacher posted (Phase 12), in order. Nothing is published: the content stays as it was. */
+  posts: PostRequest[];
 };
 
 export const fakeWorld: FakeWorld = freshWorld();
 
 function freshWorld(): FakeWorld {
-  return { online: true, anonymousSignIns: 0, teachers: new Set([FAKE_TEACHER]), rows: [], tokens: new Map(), log: [], invented: true, waiting: 0 };
+  return { online: true, anonymousSignIns: 0, teachers: new Set([FAKE_TEACHER]), rows: [], tokens: new Map(), log: [], invented: true, waiting: 0, posts: [] };
 }
 
 /** Back to an empty world: online, no sessions, no answers, Maria on the teachers list. */
@@ -226,6 +230,16 @@ export const fakeDriver: Driver = {
       if (!fakeWorld.teacher || !fakeWorld.teachers.has(fakeWorld.teacher)) return { ok: false, why: 'teachersOnly' };
       const invented = fakeWorld.invented ? inventedRows(lessonSlugs(), new Date()) : [];
       return { ok: true, rows: statsOf([...invented, ...fakeWorld.rows], since) };
+    },
+    post: async (asked) => {
+      if (!(await request(`teacher-post ${asked.action}`))) return 'offline';
+      if (!fakeWorld.teacher || !fakeWorld.teachers.has(fakeWorld.teacher)) return { ok: false, problem: 'teachersOnly' };
+      fakeWorld.posts.push(asked);
+      // A new post gets a name from its title, as the server function would give it.
+      const title = 'fields' in asked && 'title' in asked.fields ? asked.fields.title : undefined;
+      const given = 'slug' in asked ? asked.slug : undefined;
+      const slug = given ?? (title ? title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'post' : undefined);
+      return { ok: true, slug, commit: `fake-${fakeWorld.posts.length}` };
     },
     signOut: async () => {
       fakeWorld.log.push('teacher signOut');

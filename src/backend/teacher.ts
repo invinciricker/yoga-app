@@ -10,9 +10,12 @@ import { create } from 'zustand';
 
 import { readJson, removeKey, storageKeys, writeJson } from '@/lib/storage';
 
+import type { PostRequest } from '../../supabase/functions/teacher-post/lib/contract.ts';
+
 import { driver } from './driver';
 import { useBackend } from './state';
 import { normalizeStats, parseTotals, ranges, sinceOf, type LessonTotals, type Range } from './totals';
+import type { PostOutcome } from './types';
 
 export type Seen = { rows: LessonTotals[]; at: string };
 export type TeacherMemory = { signedIn: boolean; seen: Partial<Record<Range, Seen>> };
@@ -80,6 +83,11 @@ export async function signIn(email: string, password: string): Promise<SignInRes
 export async function signOut(): Promise<void> {
   await driver().teacher.signOut();
   await remember({ signedIn: false, seen: {} });
+}
+
+/** Sends a post to the server function with the teacher's sign-in (Phase 12, src/posting/). */
+export function postToTeacherFunction(request: PostRequest): Promise<PostOutcome> {
+  return driver().teacher.post(request);
 }
 
 /** rpc('is_teacher') for the teacher session. */

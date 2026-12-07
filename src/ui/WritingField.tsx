@@ -29,12 +29,25 @@ export type WritingFieldProps = {
   /** At least this high (a free page fills the screen). */
   minHeight?: number;
   placeholder?: string;
+  /** The most characters it takes (Phase 12: the teacher's forms). */
+  maxLength?: number;
   style?: StyleProp<TextStyle>;
 };
 
 const LINE = type.bodyLarge.lineHeight;
 
-export function WritingField({ value, onChangeText, label, lines = 3, single = false, bare = false, minHeight, placeholder, style }: WritingFieldProps) {
+export function WritingField({
+  value,
+  onChangeText,
+  label,
+  lines = 3,
+  single = false,
+  bare = false,
+  minHeight,
+  placeholder,
+  maxLength,
+  style,
+}: WritingFieldProps) {
   const { color } = useTheme();
   const styles = useStyles();
   const [focused, setFocused] = useState(false);
@@ -54,6 +67,7 @@ export function WritingField({ value, onChangeText, label, lines = 3, single = f
       accessibilityLabel={label}
       placeholder={placeholder}
       placeholderTextColor={color.text.muted}
+      maxLength={maxLength}
       selectionColor={color.accent.gold}
       cursorColor={color.accent.gold}
       multiline={!single}
