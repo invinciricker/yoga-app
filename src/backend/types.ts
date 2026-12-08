@@ -7,6 +7,8 @@
  */
 import type { Difficulty, Feeling } from '@/practice/types';
 
+import type { PostRequest, PostResult } from '../../supabase/functions/teacher-post/lib/contract.ts';
+
 /**
  * How a request ended.
  *   ok        done
@@ -25,6 +27,13 @@ export type PushTokenRow = { p_token: string; p_platform: 'android' | 'ios'; p_e
 
 /** What a teacher's sign-in came to, before asking whether the account is a teacher. */
 export type SignInOutcome = 'ok' | 'wrong' | 'offline';
+
+/**
+ * What a post from Maria's phone came to (Phase 12): the server function's answer, or "offline"
+ * when it could not be reached in time (no network, the 90 seconds passed). An offline post may or
+ * may not have been made: the app says so, and "Your posts" shows what arrived.
+ */
+export type PostOutcome = PostResult | 'offline';
 
 /** Maria's totals, as the database gave them (read leniently by totals.ts), or why not. */
 export type StatsOutcome = { ok: true; rows: unknown } | { ok: false; why: 'offline' | 'teachersOnly' };
@@ -52,6 +61,8 @@ export type Driver = {
     isTeacher: () => Promise<boolean | 'offline'>;
     /** rpc('reaction_stats', { since }), `null` for all time. */
     stats: (since: string | null) => Promise<StatsOutcome>;
+    /** Sends a post to the server function "teacher-post" with the teacher's sign-in (Phase 12). */
+    post: (request: PostRequest) => Promise<PostOutcome>;
     signOut: () => Promise<void>;
   };
 };

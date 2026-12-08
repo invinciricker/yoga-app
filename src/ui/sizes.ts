@@ -95,4 +95,9 @@ export const size = {
   field: 52, // a field to type in (the teacher's email and password), as tall as the search field
   totalsBar: 8, // the bar in three of "How lessons felt"
   totalsGap: 2, // the gap between the bar's parts
+  // --- Phase 12: Maria posts from her phone (docs/phases/phase-12.md)
+  formPhoto: 220, // the photo at the top of a form, as it will be sent
+  formLines: { short: 2, text: 4, long: 8 }, // the rows a long field of a form starts at (it grows)
+  formTime: 132, // two times side by side (a class's start and end) when each has this much room
+  formAt: 104, // a time in the video ("1:02:30"), beside its pose
 } as const;

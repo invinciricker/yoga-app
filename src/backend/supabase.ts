@@ -18,10 +18,18 @@ import { AppState, Platform } from 'react-native';
 
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/config';
 
-import type { Driver, Outcome, StatsOutcome } from './types';
+import { POST_FUNCTION, postResult } from '../../supabase/functions/teacher-post/lib/contract.ts';
+
+import type { Driver, Outcome, PostOutcome, StatsOutcome } from './types';
 
 /** How long any request may take before the app stops waiting for it. */
 export const REQUEST_TIMEOUT_MS = 10_000;
+
+/**
+ * How long a post may take (Phase 12): a photo is up to 1.3 MB to send on a slow phone network,
+ * and the server function then makes a commit on GitHub (a few seconds).
+ */
+export const POST_TIMEOUT_MS = 90_000;
 
 /** Where each session is kept on the phone. Not touched by "Delete my data" (deletion.ts signs out instead). */
 export const sessionKeys = { student: 'ywm:auth:student:v1', teacher: 'ywm:auth:teacher:v1' } as const;
@@ -166,6 +174,31 @@ export const supabaseDriver: Driver = {
         if (status > 0 && status < 500 && (error as DbError)?.code === '42501') return { ok: false, why: 'teachersOnly' };
         return { ok: false, why: 'offline' };
       }, { ok: false, why: 'offline' } as StatsOutcome),
+
+    post: (request) =>
+      safely(async (): Promise<PostOutcome> => {
+        // The session as it is now (the library refreshes it first when it is about to expire).
+        const { data } = await client('teacher').auth.getSession();
+        const token = data.session?.access_token;
+        if (!token) return { ok: false, problem: 'teachersOnly' };
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), POST_TIMEOUT_MS);
+        try {
+          const response = await fetch(`${SUPABASE_URL}/functions/v1/${POST_FUNCTION}`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify(request),
+            signal: controller.signal,
+          });
+          const answer = postResult.safeParse(await response.json().catch(() => undefined));
+          if (answer.success) return answer.data;
+          // Not the function's own answer: Supabase's gate refused the sign-in, or something between.
+          if (response.status === 401) return { ok: false, problem: 'teachersOnly' };
+          return response.status === 404 ? { ok: false, problem: 'notSetUp' } : 'offline';
+        } finally {
+          clearTimeout(timer);
+        }
+      }, 'offline' as PostOutcome),
 
     signOut: () =>
       safely(async () => {

@@ -26,7 +26,17 @@ export const routes = {
    * work in the web preview too, where Maria may open them directly.
    */
   teacherSignIn: '/teacher/sign-in' as Href,
+  /** The sign-in again, from a form whose send found the sign-in ended: back to the form after it. */
+  teacherSignInAgain: { pathname: '/teacher/sign-in', params: { then: 'back' } } as Href,
   teacher: '/teacher' as Href,
+  /**
+   * Maria posts from her phone (Phase 12): Your posts, and its three forms, each new or filled with
+   * a post to change (?slug=). A new tip or note may start as a note (?kind=note).
+   */
+  teacherPosts: '/teacher/posts' as Href,
+  teacherLesson: (slug?: string): Href => ({ pathname: '/teacher/lesson', params: slug ? { slug } : {} }),
+  teacherEntry: (params: { slug?: string; kind?: 'tip' | 'note' } = {}): Href => ({ pathname: '/teacher/entry', params }),
+  teacherPage: '/teacher/page' as Href,
   /** The three screens of the first launch. */
   welcome: '/welcome' as Href,
   gallery: '/gallery' as Href,

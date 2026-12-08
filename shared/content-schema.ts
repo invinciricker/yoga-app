@@ -617,6 +617,8 @@ export const lesson = z.object({
   flow: z.array(z.object({ at: z.string().optional(), name: z.string(), note: z.string().optional() })).default([]),
   note: z.string().optional(),
   featured: z.boolean().default(false),
+  /** Added 7 Dec 2026 (Phase 12): still example text, labelled in the teacher's "Your posts". */
+  sample: z.boolean().optional(),
   body: z.array(block).default([]),
 });
 
@@ -644,6 +646,8 @@ export const journalEntry = z.object({
   aura: auraName.catch('candle'),
   quote: z.string().optional(),
   related: z.array(slug).default([]),
+  /** Added 7 Dec 2026 (Phase 12): still example text, labelled in the teacher's "Your posts". */
+  sample: z.boolean().optional(),
   body: z.array(block).default([]),
 });
 
@@ -661,6 +665,8 @@ export const studio = z.object({
     whatsapp: z.string().optional(), phone: z.string().optional(), instagram: z.string().optional(),
     email: z.string().optional(), website: z.string().optional(),
   }).default({}),
+  /** Added 7 Dec 2026 (Phase 12): still example text, labelled in the teacher's "Your posts". */
+  sample: z.boolean().optional(),
   body: z.array(block).default([]),
 });
 

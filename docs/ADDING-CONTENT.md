@@ -4,6 +4,8 @@ Adding a lesson, a tip, a note, a photo or a class time **never needs a code ses
 
 **For the owner, in plain words.** Give Claude what Maria sent you: her text, her photos, the link to her video. Say what it is ("a new lesson", "a tip", "her class times changed"). Claude writes the files and opens a pull request. You read the short summary, check it in the preview app if you want, and merge. A few minutes later it is in everyone's app.
 
+**From Phase 12 (the 1.1.0 build), Maria posts herself** from the app: lessons, tips, notes, photos, her page, and her yes to the drafts (`docs/phases/phase-12.md`). This page stays for everything else (series, the words of a draft, guided journals) and for anything the owner prefers to do himself. Her posts go straight to `main`, so **always start from the newest `main`**, and look at `git log --grep "(from the app)"` to see what she changed.
+
 ## What to give Claude
 
 | For | Give |

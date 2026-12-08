@@ -48,10 +48,11 @@ const config: ExpoConfig = {
   scheme: 'yogawithmaria',
   // Shown in You → About, so the owner can tell which build is on the phone. 0.2.0: Phase 7 (sound).
   // 0.3.0: Phase 10 (notifications).
-  // 1.0.0: Phase 11 (ready for the store). The first store release carries this version; Phase 12
-  // reaches this build over the air. The store's version code is not here: EAS keeps it
-  // (eas.json: appVersionSource "remote") and raises it on every production build (autoIncrement).
-  version: '1.0.0',
+  // 1.0.0: Phase 11 (ready for the store). 1.1.0: Phase 12 (the teacher posts from her phone, with
+  // photos: two native libraries, so a new build). The first store release carries the newest. The
+  // store's version code is not here: EAS keeps it (eas.json: appVersionSource "remote") and raises
+  // it on every production build (autoIncrement).
+  version: '1.1.0',
   orientation: 'portrait',
   // The theme follows the phone (light or dark) unless the person chooses in You → Appearance.
   userInterfaceStyle: 'automatic',
@@ -121,6 +122,12 @@ const config: ExpoConfig = {
     // sound: notifications use the phone's own. The library asks for POST_NOTIFICATIONS (Android 13
     // and later ask the person) and RECEIVE_BOOT_COMPLETED (planned nudges survive a restart).
     ['expo-notifications', { icon: './assets/images/notification-icon.png', color: GOLD }],
+    // Photos (Phase 12): the teacher chooses one with Android's own photo picker, which needs no
+    // permission to read the phone's photos (the storage permissions are blocked above). The app
+    // never takes a photo or records, so the camera and the microphone are blocked too: without
+    // these lines the library adds CAMERA (and RECORD_AUDIO). Option names:
+    // node_modules/expo-image-picker/plugin (SDK 58).
+    ['expo-image-picker', { cameraPermission: false, microphonePermission: false }],
     // Firebase does not register the phone with Google at launch, only once the person switches
     // news on (plugins/withFirebaseAsleep.js).
     './plugins/withFirebaseAsleep',

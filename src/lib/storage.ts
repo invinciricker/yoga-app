@@ -46,6 +46,11 @@ export const storageKeys = {
    * "Delete my data" (settings stay), which only marks a registration owed when news is on.
    */
   notify: 'ywm:notify:v1',
+  /**
+   * Phase 12 (src/posting/): the teacher's changes sent but not yet seen in the downloaded content
+   * ("On its way" in Your posts). Removed when the teacher signs out.
+   */
+  posting: 'ywm:posting:v1',
 } as const;
 
 /** Reads and parses a saved value. Returns undefined when there is none or it cannot be read. */

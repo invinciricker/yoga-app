@@ -1,0 +1,7 @@
+{
+  "lock": false,
+  "imports": {
+    "zod": "npm:zod@4.6.7",
+    "js-yaml": "npm:js-yaml@5.5.0"
+  }
+}

@@ -12,9 +12,10 @@
  * from the teacher when the backend is set up, and the phone's settings line when it blocks them.
  *
  * Phase 9, Maria's side, only when the backend is set up: at the very bottom, under everything (the
- * design gallery too), a small quiet "Teacher sign in". Once signed in as a teacher: "How lessons
- * felt" first on the page, right under the title, and "Sign out of the teacher account" where
- * "Teacher sign in" was. Under "Delete my data", a quiet line while a deletion online is owed.
+ * design gallery too), a small quiet "Teacher sign in". Once signed in as a teacher: "Your posts"
+ * (Phase 12) and "How lessons felt" first on the page, right under the title, and "Sign out of the
+ * teacher account" where "Teacher sign in" was. Under "Delete my data", a quiet line while a
+ * deletion online is owed.
  */
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
@@ -28,6 +29,7 @@ import { useDays } from '@/day/store';
 import { useJournal } from '@/journal/store';
 import { tick } from '@/lib/haptics';
 import { routes, useBack } from '@/lib/nav';
+import { usePosting } from '@/posting/pending';
 import { usePrefs } from '@/lib/prefs';
 import { pickTime } from '@/lib/timePicker';
 import { previewTools } from '@/lib/previewTools';
@@ -97,6 +99,7 @@ export default function YouScreen() {
         {/* Maria's totals, first on the page once she is signed in (Phase 9). */}
         {enabled && teacher ? (
           <ListCard>
+            <SettingsRow label={strings.me.yourPosts} line={strings.me.yourPostsLine} onPress={() => router.push(routes.teacherPosts)} />
             <SettingsRow label={strings.me.howLessonsFelt} onPress={() => router.push(routes.teacher)} />
           </ListCard>
         ) : null}
@@ -227,7 +230,8 @@ export default function YouScreen() {
                 if (!teacher) router.push(routes.teacherSignIn);
                 else {
                   tick();
-                  void signOut();
+                  // What was on its way belongs to the teacher's account: forget it too (Phase 12).
+                  void signOut().then(() => usePosting.getState().clear());
                 }
               }}
               style={styles.galleryLink}

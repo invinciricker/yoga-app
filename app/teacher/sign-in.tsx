@@ -3,10 +3,11 @@
  * it. Works on a phone and in the web preview, so Maria can read her totals in any browser.
  *
  * Wrong details, no connection, or an account that is not a teacher's: one calm sentence under the
- * fields, which keep what was typed. Signed in as a teacher: this page is replaced by "How lessons
- * felt" (back then leads to You).
+ * fields, which keep what was typed. Signed in as a teacher: this page is replaced by "Your posts"
+ * (Phase 12; back then leads to You). Opened again from a form whose sign-in had ended
+ * (?then=back), it goes back to that form, with what was typed in it.
  */
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View, type TextInput } from 'react-native';
@@ -29,6 +30,7 @@ const problems: Record<Exclude<SignInResult, 'ok'>, string> = {
 export default function TeacherSignInScreen() {
   const router = useRouter();
   const back = useBack(routes.me);
+  const { then } = useLocalSearchParams<{ then?: string }>();
   const teacher = useContent((s) => s.content.site.teacherFirstName);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,8 +46,9 @@ export default function TeacherSignInScreen() {
     setProblem(undefined);
     const result = await signIn(email, password);
     setBusy(false);
-    if (result === 'ok') router.replace(routes.teacher);
-    else setProblem(problems[result]);
+    if (result !== 'ok') setProblem(problems[result]);
+    else if (then === 'back' && router.canGoBack()) router.back();
+    else router.replace(routes.teacherPosts);
   };
 
   return (
